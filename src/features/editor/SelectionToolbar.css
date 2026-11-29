@@ -1,0 +1,103 @@
+/* Selection toolbar (docs/editor-ux-spec.md §4): a Brace pill, as the segmented control. The
+   CodeMirror tooltip around it is made transparent in editorTheme.ts. */
+.selection-toolbar__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.selection-toolbar__bar .btn--ghost {
+  color: var(--text);
+}
+
+.selection-toolbar__bar .btn--ghost:hover {
+  background: var(--surface-hover);
+}
+
+/* On: accent fill plus an ink outline, as a chosen segment */
+.selection-toolbar__bar .btn[aria-pressed='true'],
+.selection-toolbar__bar .btn[aria-pressed='true']:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 var(--border-width) var(--border);
+}
+
+.selection-toolbar__divider {
+  flex: none;
+  width: var(--border-width);
+  height: var(--icon-size);
+  margin: 0 var(--space-4);
+  background: var(--border-subtle);
+}
+
+.turn-into {
+  position: relative;
+  display: inline-flex;
+}
+
+.turn-into__trigger {
+  padding-right: var(--space-12);
+}
+
+.turn-into__trigger .btn__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.turn-into__menu {
+  position: absolute;
+  top: calc(100% + var(--space-8));
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 240px;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-pane);
+  background: var(--surface);
+}
+
+.turn-into__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: var(--control-height);
+  margin: 0;
+  padding: var(--space-4) var(--space-8);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--text);
+  font: var(--type-label);
+  text-align: left;
+  cursor: pointer;
+}
+
+.turn-into__item:hover {
+  background: var(--surface-hover);
+}
+
+.turn-into__item[aria-checked='true'],
+.turn-into__item[aria-checked='true']:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 var(--border-width) var(--border);
+}
+
+.turn-into__label {
+  flex: 1;
+}
+
+.turn-into__item .shortcut {
+  color: var(--text-faint);
+}
+
+.turn-into__item[aria-checked='true'] .shortcut {
+  color: inherit;
+}

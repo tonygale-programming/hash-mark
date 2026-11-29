@@ -59,6 +59,20 @@ docs/editor-ux-spec.md; colors and type are in docs/design-tokens.md.
     plugin. The list is labelled "Blocks" for screen readers.
   - Editor tooltips keep a 16 px gutter from the window edge (`tooltipSpace` in `extensions.ts`).
 
+- Selection toolbar (`selectionToolbarTooltip.ts`, drawn by `SelectionToolbar.tsx`): a CodeMirror
+  tooltip from `showTooltip.compute`, rendered by a React root on the tooltip DOM with `ui/Button` and
+  `ui/Tooltip`. Items are registry ids (`selectionToolbarItems.ts`): text formats show `isActive` as
+  pressed; "Turn into" names the first block command whose `isActive` holds (`currentBlock`), else Text.
+  - When it shows (`selectionToolbarState.ts`): a non-empty selection, no pointer pressed (so not while
+    dragging), focus in the editor or the toolbar, and not after Esc until the selection changes. The
+    last press decides the side: mouse above the selection, touch below (the system menu is above).
+  - The tooltip create function is stable, so CodeMirror keeps one toolbar (and React root) while the
+    selection moves. Mouse presses on it are `preventDefault`ed, so the editor keeps focus.
+  - Keyboard: Tab from the text reaches it (tooltips sit after the content in `.cm-editor`), arrows
+    move between buttons, the menu has arrows / Home / End, Esc returns to the text.
+- Block commands' `isActive` (`selectedLinesAre` in `lines.ts`) holds when every non-blank selected
+  line has the format; lines inside code never count as headings, lists or quotes.
+
 ## Notes and saving (`src/features/notes/`)
 - IndexedDB database `hash-mark` (Dexie, `db.ts`): notes `{id, title, markdown, updatedAt}`. The title
   comes from the first line with text (`title.ts`) and is stored for the list. The welcome note
@@ -102,7 +116,8 @@ docs/editor-ux-spec.md; colors and type are in docs/design-tokens.md.
   A saved choice sets `data-theme` (also before first paint, in `index.html`).
 
 ## Tests and CI
-- Unit tests (Vitest, jsdom, fake-indexeddb) sit next to the code. `src/commands/testing.ts` writes
+- Unit tests (Vitest, jsdom, fake-indexeddb) sit next to the code. On Node 25+ the test workers run
+  with `--no-experimental-webstorage` (`vite.config.ts`): Node's own `localStorage` hides jsdom's. `src/commands/testing.ts` writes
   documents with `‸` for a cursor and `«…»` for a selection.
 - e2e (Playwright, Chromium) in `e2e/`, with shared helpers in `e2e/helpers.ts`.
 - Push to `main` runs format check, lint, unit tests, build and e2e, then deploys to GitHub Pages.

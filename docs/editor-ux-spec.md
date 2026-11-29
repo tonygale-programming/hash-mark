@@ -45,6 +45,7 @@ Implemented in `src/features/editor/slashMenu.ts` (Math and Diagram arrive with 
   current block type.
 - Appears after the mouse is released, not while dragging; on touch it sits below the selection.
 - Implementation: CodeMirror showTooltip bound to selection, drawn with the app's React components.
+  Implemented in `src/features/editor/selectionToolbarTooltip.ts` and `SelectionToolbar.tsx`.
 
 ## 5. Shortcuts
 | Action | Shortcut |

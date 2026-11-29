@@ -16,6 +16,7 @@ import {
   toggleQuote,
   toggleTask,
 } from './lines';
+import { editorCommand } from './editorCommands';
 import { apply, run, stateFrom } from './testing';
 
 describe('inline toggles', () => {
@@ -185,5 +186,26 @@ describe('code block', () => {
 
   it('removes the fences of the block the cursor is in', () => {
     expect(run(toggleCodeBlock, 'Intro\n```js\nlet ‸a\n```\nEnd')).toBe('Intro\nlet ‸a\nEnd');
+  });
+});
+
+describe('block isActive (Turn into names the current block)', () => {
+  const active = (id: string, doc: string) => !!editorCommand(id).isActive?.(stateFrom(doc));
+
+  it('knows headings, lists and quotes on every selected line', () => {
+    expect(active('block.heading2', '## Pl«an»s')).toBe(true);
+    expect(active('block.heading1', '## Pl«an»s')).toBe(false);
+    expect(active('list.bullet', '- «a\n- b»')).toBe(true);
+    expect(active('list.bullet', '- «a\nb»')).toBe(false);
+    expect(active('list.ordered', '1. «a»')).toBe(true);
+    expect(active('list.task', '- [ ] «a»')).toBe(true);
+    expect(active('list.bullet', '- [ ] «a»')).toBe(false);
+    expect(active('block.quote', '> «a\n>\n> b»')).toBe(true);
+  });
+
+  it('knows code blocks, and nothing else inside them', () => {
+    expect(active('block.codeBlock', '```\n# «not a heading»\n```')).toBe(true);
+    expect(active('block.heading1', '```\n# «not a heading»\n```')).toBe(false);
+    expect(active('list.bullet', '```\n- «x»\n```')).toBe(false);
   });
 });

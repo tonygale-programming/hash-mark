@@ -4,6 +4,7 @@ import type { Extension } from '@codemirror/state';
 import { EditorView, keymap, placeholder, tooltips } from '@codemirror/view';
 import { editorTheme } from './editorTheme';
 import { markdownStyles } from './markdownStyles';
+import { selectionToolbar } from './selectionToolbarTooltip';
 import { slashMenu } from './slashMenu';
 import { smartTyping } from './smartTyping';
 import { EDITOR_COMMANDS } from '../../commands/editorCommands';
@@ -30,6 +31,8 @@ export function editorExtensions(): Extension[] {
     smartTyping(),
     // Its keys (arrows, Enter, Esc) take precedence while the menu is open.
     slashMenu(),
+    // A floating pill over a selection; Esc hides it.
+    selectionToolbar(),
     editorTooltips,
     history(),
     // Registry shortcuts first; a command that does not apply falls through to the defaults.

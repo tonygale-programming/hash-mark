@@ -137,6 +137,22 @@ function allContent(all: ParsedLine[], test: (line: ParsedLine) => boolean): boo
   return content.length > 0 && content.every(test);
 }
 
+/**
+ * For toolbars ("Turn into" names the current block): true when every non-blank selected line passes
+ * `test`. Lines inside code are never headings, lists or quotes, whatever they start with.
+ */
+export function selectedLinesAre(state: EditorState, test: (line: ParsedLine) => boolean): boolean {
+  const lines = selectedLines(state);
+  const inCode = (line: Line) =>
+    enclosingNode(state, line.from, line.from, 'FencedCode') !== null ||
+    enclosingNode(state, line.from, line.from, 'CodeBlock') !== null;
+  if (lines.some(inCode)) return false;
+  return allContent(
+    lines.map((line) => parseLine(line.text)),
+    test,
+  );
+}
+
 /** Heading 1–3: sets the level (dropping list markers), or removes it if all lines already have it. */
 export function toggleHeading(level: number): StateCommand {
   return lineCommand((all) => {

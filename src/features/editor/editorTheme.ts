@@ -145,6 +145,15 @@ export const editorTheme = EditorView.theme({
     gap: 'var(--space-4)',
   },
 
+  // Selection toolbar: the pill draws itself (SelectionToolbar.css); no tooltip box around it.
+  '.cm-tooltip.selection-toolbar': {
+    border: 'none',
+    backgroundColor: 'transparent',
+    color: 'var(--text)',
+    font: 'var(--type-label)',
+    padding: '0',
+  },
+
   '.cm-md-codeblock-last': {
     paddingBottom: '8px',
     borderBottomLeftRadius: 'var(--radius-card)',

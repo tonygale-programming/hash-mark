@@ -22,7 +22,7 @@ How the shipped code works: docs/architecture.md.
 - [x] List/quote/task continuation, auto-close pairs
 - [x] Slash menu
 - [x] Shortcuts dialog (`?`), Mod+O / Mod+S, Sample and Clear (as Curly Brace)
-- [ ] Selection toolbar (spec §4)
+- [x] Selection toolbar (spec §4)
 - [ ] Clickable task checkboxes in Read mode and the Split preview (the Write-mode checkbox is a live-preview widget, M4)
 
 ## M3 — Share
@@ -56,15 +56,10 @@ How the shipped code works: docs/architecture.md.
 - [ ] Accessibility pass, Lighthouse ≥ 95
 
 ## Next up
-M2 — Selection toolbar (spec §4):
-- A floating pill over a non-empty selection: Bold, Italic, Strikethrough, Inline code, Link (registry
-  Text commands, `isActive` for the pressed state), then "Turn into ▾".
-- "Turn into" is an explicit id list, like `SLASH_ITEM_IDS`: Heading 1–3, Bulleted, Numbered, To-do,
-  Quote, Code block. Those commands get `isActive` so the button names the current block type.
-- Render it with React inside a CodeMirror tooltip (`showTooltip`, `createRoot` on the tooltip DOM),
-  reusing `ui/Button` and `ui/Tooltip` rather than hand-built DOM.
-- Show it after the mouse is released, not while dragging. On touch it goes below the selection (the
-  system menu is above).
+M2 — Clickable task checkboxes in Read mode and the Split preview:
+- Clicking a rendered `- [ ]` / `- [x]` toggles that line in the Markdown (map the checkbox to its
+  source line, e.g. `data-line` from the Read pipeline, which M4's synced scroll needs too).
+- The Write-mode checkbox is a live-preview widget and waits for M4.
 
 ## Known limits
 - In the editor `[!NOTE]` still looks like a link (fixed by live preview, M4).
@@ -73,6 +68,8 @@ M2 — Selection toolbar (spec §4):
 - The phone toolbar wraps to several rows until the phone layout (M6).
 - The light-mode focus ring is under 3:1 in both apps (decide a fix together with Curly Brace).
 - Buy Me a Coffee URL in `src/config.ts` is a placeholder (TODO).
+- The selection toolbar on touch is untested on a real phone (it goes below the selection; check
+  with M6 and the WebKit e2e).
 - Dev-only `npm audit` advisory in typescript-eslint's minimatch (moderate); not shipped.
 
 ## Proposed improvements (not scheduled; pick and move into a milestone)

@@ -42,6 +42,8 @@ import {
 } from './insert';
 import {
   indentList,
+  listKind,
+  selectedLinesAre,
   toggleCodeBlock,
   toggleHeading,
   toggleList,
@@ -147,6 +149,7 @@ export const EDITOR_COMMANDS: EditorCommand[] = [
     syntaxHint: '#'.repeat(level),
     group: 'Blocks',
     run: toggleHeading(level),
+    isActive: (state) => selectedLinesAre(state, (line) => line.heading === level),
   })),
   {
     id: 'block.quote',
@@ -156,6 +159,7 @@ export const EDITOR_COMMANDS: EditorCommand[] = [
     syntaxHint: '>',
     group: 'Blocks',
     run: toggleQuote,
+    isActive: (state) => selectedLinesAre(state, (line) => !!line.quote.trim()),
   },
   {
     id: 'block.codeBlock',
@@ -166,6 +170,9 @@ export const EDITOR_COMMANDS: EditorCommand[] = [
     syntaxHint: '```',
     group: 'Blocks',
     run: toggleCodeBlock,
+    isActive: (state) =>
+      enclosingNode(state, state.selection.main.from, state.selection.main.to, 'FencedCode') !==
+      null,
   },
   {
     id: 'block.table',
@@ -212,6 +219,7 @@ export const EDITOR_COMMANDS: EditorCommand[] = [
     syntaxHint: '-',
     group: 'Lists',
     run: toggleList('bullet'),
+    isActive: (state) => selectedLinesAre(state, (line) => listKind(line) === 'bullet'),
   },
   {
     id: 'list.ordered',
@@ -222,6 +230,7 @@ export const EDITOR_COMMANDS: EditorCommand[] = [
     syntaxHint: '1.',
     group: 'Lists',
     run: toggleList('ordered'),
+    isActive: (state) => selectedLinesAre(state, (line) => listKind(line) === 'ordered'),
   },
   {
     id: 'list.task',
@@ -232,6 +241,7 @@ export const EDITOR_COMMANDS: EditorCommand[] = [
     syntaxHint: '- [ ]',
     group: 'Lists',
     run: toggleList('task'),
+    isActive: (state) => selectedLinesAre(state, (line) => listKind(line) === 'task'),
   },
   {
     id: 'list.toggleTask',
