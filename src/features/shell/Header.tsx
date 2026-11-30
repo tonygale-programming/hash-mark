@@ -1,6 +1,5 @@
-import { appCommand } from '../../commands/appCommands';
 import { Code, Coffee, Hash, Keyboard, Moon, Sun } from 'lucide-react';
-import { Button, LinkButton, Tooltip } from '../../ui';
+import { Button, LinkButton } from '../../ui';
 import type { Theme } from '../theme/theme';
 import { LINKS } from '../../config';
 
@@ -23,25 +22,21 @@ export function Header({ theme, onToggleTheme, onShowShortcuts }: HeaderProps) {
         <p className="brand-tagline">Markdown, made readable.</p>
       </div>
       <nav className="header__links" aria-label="App">
-        <Tooltip label="Keyboard shortcuts" shortcut={appCommand('app.showShortcuts').shortcut}>
-          <Button variant="ghost" icon={Keyboard} collapseLabel onClick={onShowShortcuts}>
-            Shortcuts
-          </Button>
-        </Tooltip>
+        <Button variant="ghost" icon={Keyboard} collapseLabel onClick={onShowShortcuts}>
+          Shortcuts
+        </Button>
         <LinkButton variant="ghost" icon={Code} collapseLabel href={LINKS.github}>
           GitHub
         </LinkButton>
         <LinkButton variant="ghost" icon={Coffee} collapseLabel href={LINKS.buyMeACoffee}>
           Buy Me a Coffee
         </LinkButton>
-        <Tooltip label={themeLabel} align="end" describe={false}>
-          <Button
-            variant="ghost"
-            icon={theme === 'dark' ? Sun : Moon}
-            aria-label={themeLabel}
-            onClick={onToggleTheme}
-          />
-        </Tooltip>
+        <Button
+          variant="ghost"
+          icon={theme === 'dark' ? Sun : Moon}
+          aria-label={themeLabel}
+          onClick={onToggleTheme}
+        />
       </nav>
     </header>
   );

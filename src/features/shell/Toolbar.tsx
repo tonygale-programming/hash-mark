@@ -1,7 +1,6 @@
 import type { Ref } from 'react';
 import { Link, PanelLeft } from 'lucide-react';
-import { Button, SegmentedControl, Toggle, Tooltip } from '../../ui';
-import { appCommand } from '../../commands/appCommands';
+import { Button, SegmentedControl, Toggle } from '../../ui';
 import { availableModes, type Mode } from '../editor/mode';
 import { CommandButton } from './CommandButton';
 
@@ -47,23 +46,17 @@ export function Toolbar({
           </Button>
         )}
         <CommandButton variant="main" command="app.newNote" onCommand={onCommand} />
-        <Tooltip label="Open a Markdown file" shortcut={appCommand('app.openFile').shortcut}>
-          <CommandButton command="app.openFile" onCommand={onCommand} />
-        </Tooltip>
+        <CommandButton command="app.openFile" onCommand={onCommand} />
         <CommandButton command="app.sample" onCommand={onCommand} />
-        <Tooltip label="Cycle mode" shortcut={appCommand('app.cycleMode').shortcut}>
-          <SegmentedControl
-            label="Mode"
-            options={availableModes(narrow)}
-            value={mode}
-            onChange={onModeChange}
-          />
-        </Tooltip>
-        <Tooltip label="Show all Markdown markers" shortcut={appCommand('app.showSyntax').shortcut}>
-          <Toggle glyph="#" pressed={showSyntax} onPressedChange={onShowSyntaxChange}>
-            Show syntax
-          </Toggle>
-        </Tooltip>
+        <SegmentedControl
+          label="Mode"
+          options={availableModes(narrow)}
+          value={mode}
+          onChange={onModeChange}
+        />
+        <Toggle glyph="#" pressed={showSyntax} onPressedChange={onShowSyntaxChange}>
+          Show syntax
+        </Toggle>
       </div>
       <div className="toolbar__group">
         {/* Off until share links are built (PROGRESS.md, M3). */}

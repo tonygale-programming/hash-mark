@@ -1,5 +1,4 @@
-import { Chip, Tooltip } from '../../ui';
-import { appCommand } from '../../commands/appCommands';
+import { Chip } from '../../ui';
 import { CommandButton } from './CommandButton';
 import type { SaveStatus } from '../notes/autosave';
 import type { DocStats } from '../notes/stats';
@@ -57,13 +56,7 @@ export function StatusBar({ saveStatus, stats, onCommand }: StatusBarProps) {
         )}
       </div>
       <div className="statusbar__group">
-        <Tooltip label="Save as a .md file" shortcut={appCommand('app.download').shortcut}>
-          <CommandButton
-            command="app.download"
-            onCommand={onCommand ?? noop}
-            disabled={!onCommand}
-          />
-        </Tooltip>
+        <CommandButton command="app.download" onCommand={onCommand ?? noop} disabled={!onCommand} />
         <CommandButton command="app.copy" onCommand={onCommand ?? noop} disabled={!onCommand} />
       </div>
     </footer>

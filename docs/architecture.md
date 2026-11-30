@@ -60,8 +60,7 @@ docs/editor-ux-spec.md; colors and type are in docs/design-tokens.md.
   - Editor tooltips keep a 16 px gutter from the window edge (`tooltipSpace` in `extensions.ts`).
 
 - Selection toolbar (`selectionToolbarTooltip.ts`, drawn by `SelectionToolbar.tsx`): a CodeMirror
-  tooltip from `showTooltip.compute`, rendered by a React root on the tooltip DOM with `ui/Button` and
-  `ui/Tooltip`. Items are registry ids (`selectionToolbarItems.ts`): text formats show `isActive` as
+  tooltip from `showTooltip.compute`, rendered by a React root on the tooltip DOM with `ui/Button`. Items are registry ids (`selectionToolbarItems.ts`): text formats show `isActive` as
   pressed; "Turn into" names the first block command whose `isActive` holds (`currentBlock`), else Text.
   - When it shows (`selectionToolbarState.ts`): a non-empty selection, no pointer pressed (so not while
     dragging), focus in the editor or the toolbar, and not after Esc until the selection changes. The
@@ -110,7 +109,7 @@ docs/editor-ux-spec.md; colors and type are in docs/design-tokens.md.
 - Under 1000 px the sidebar becomes a drawer and Split is hidden. The phone layout (top bar, keyboard
   toolbar) is not built; the toolbar wraps.
 - `ui/` holds the Brace components: Button / LinkButton, SegmentedControl, Toggle, Chip, KeyCap and
-  Shortcut, Tooltip, Dialog (native `<dialog>`: Esc, outside click, focus return), ConfirmDialog, Toast
+  Shortcut, Dialog (native `<dialog>`: Esc, outside click, focus return), ConfirmDialog, Toast
   (one message at a time in a polite live region, 4 s, errors 7 s).
 - Theme: `light-dark()` tokens; with no saved choice there is no `data-theme` and the system decides.
   A saved choice sets `data-theme` (also before first paint, in `index.html`).

@@ -10,7 +10,7 @@ import type { EditorState } from '@codemirror/state';
 import { repositionTooltips, type EditorView } from '@codemirror/view';
 import { ChevronDown } from 'lucide-react';
 import type { EditorCommand } from '../../commands/types';
-import { Button, Icon, Shortcut, Tooltip } from '../../ui';
+import { Button, Icon, Shortcut } from '../../ui';
 import { setToolbarFlags } from './selectionToolbarState';
 import {
   FORMAT_COMMANDS,
@@ -69,21 +69,15 @@ export function SelectionToolbar({ view, state }: Props) {
       onKeyDown={onKeyDown}
     >
       {FORMAT_COMMANDS.map((command) => (
-        <Tooltip
+        <Button
           key={command.id}
-          label={command.label}
-          shortcut={command.shortcut}
-          describe={false}
-        >
-          <Button
-            variant="ghost"
-            icon={command.icon}
-            className="selection-toolbar__item"
-            aria-label={command.label}
-            aria-pressed={command.isActive?.(state) ?? false}
-            onClick={() => command.run(view)}
-          />
-        </Tooltip>
+          variant="ghost"
+          icon={command.icon}
+          className="selection-toolbar__item"
+          aria-label={command.label}
+          aria-pressed={command.isActive?.(state) ?? false}
+          onClick={() => command.run(view)}
+        />
       ))}
       <span role="separator" aria-orientation="vertical" className="selection-toolbar__divider" />
       <TurnIntoMenu view={view} state={state} />
@@ -162,30 +156,28 @@ function TurnIntoMenu({ view, state }: Props) {
 
   return (
     <div ref={wrapRef} className="turn-into">
-      <Tooltip label="Turn into" describe={false}>
-        <Button
-          ref={triggerRef}
-          variant="ghost"
-          className="selection-toolbar__item turn-into__trigger"
-          aria-label={`Turn into: ${label}`}
-          aria-haspopup="menu"
-          aria-expanded={open}
-          aria-controls={open ? menuId : undefined}
-          onClick={(event) => {
-            byKeyboard.current = event.detail === 0;
-            setOpen((wasOpen) => !wasOpen);
-          }}
-          onKeyDown={(event) => {
-            if (event.key !== 'ArrowDown' || open) return;
-            event.preventDefault();
-            byKeyboard.current = true;
-            setOpen(true);
-          }}
-        >
-          {label}
-          <Icon icon={ChevronDown} />
-        </Button>
-      </Tooltip>
+      <Button
+        ref={triggerRef}
+        variant="ghost"
+        className="selection-toolbar__item turn-into__trigger"
+        aria-label={`Turn into: ${label}`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+        onClick={(event) => {
+          byKeyboard.current = event.detail === 0;
+          setOpen((wasOpen) => !wasOpen);
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== 'ArrowDown' || open) return;
+          event.preventDefault();
+          byKeyboard.current = true;
+          setOpen(true);
+        }}
+      >
+        {label}
+        <Icon icon={ChevronDown} />
+      </Button>
       {open && (
         <div
           id={menuId}

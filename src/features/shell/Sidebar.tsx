@@ -1,6 +1,6 @@
 import type { Ref } from 'react';
 import { Search, Trash2, X } from 'lucide-react';
-import { Button, Icon, Tooltip } from '../../ui';
+import { Button, Icon } from '../../ui';
 import { useNow } from '../../lib/useNow';
 import type { Note } from '../notes/db';
 import { editedLabel } from '../notes/editedLabel';
@@ -76,15 +76,13 @@ export function Sidebar({
                   <span className="note-list__title">{note.title}</span>
                   <span className="note-list__meta">{editedLabel(note.updatedAt, now)}</span>
                 </button>
-                <Tooltip label="Delete note" align="end" describe={false}>
-                  <Button
-                    variant="ghost"
-                    icon={Trash2}
-                    className="note-list__delete"
-                    aria-label={`Delete note “${note.title}”`}
-                    onClick={() => onRequestDelete(note)}
-                  />
-                </Tooltip>
+                <Button
+                  variant="ghost"
+                  icon={Trash2}
+                  className="note-list__delete"
+                  aria-label={`Delete note “${note.title}”`}
+                  onClick={() => onRequestDelete(note)}
+                />
               </li>
             );
           })}

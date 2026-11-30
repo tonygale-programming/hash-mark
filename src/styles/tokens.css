@@ -31,7 +31,7 @@
   --accent-text: light-dark(#000000, #ffffff);
   --accent-soft: light-dark(#c9f3ff, #0a3240);
 
-  /* Ink: tooltips and the toast */
+  /* Ink: the toast */
   --primary: light-dark(#000000, #ffffff);
   --primary-text: light-dark(#ffffff, #17181c);
   --focus: #00bfff; /* keyboard focus ring, both themes */

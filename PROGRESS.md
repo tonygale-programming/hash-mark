@@ -7,7 +7,8 @@ How the shipped code works: docs/architecture.md.
 - [x] Vite + React + TS strict, ESLint + Prettier, Vitest + Testing Library, Playwright
 - [x] tokens.css from docs/design-tokens.md, self-hosted fonts, theme toggle (data-theme, saved in localStorage, respects prefers-color-scheme)
 - [x] App shell matching the layout: header, toolbar, sidebar, editor pane placeholder, status bar; responsive under 1000px
-- [x] Base UI components: Button (outline/ghost), SegmentedControl, Toggle, Chip, KeyCap, Tooltip
+- [x] Base UI components: Button (outline/ghost), SegmentedControl, Toggle, Chip, KeyCap
+      (Tooltip removed: buttons explain themselves, shortcuts live in the Shortcuts dialog)
 
 ## M1 — Notes and editor core (done)
 - [x] Dexie store: notes {id, title, markdown, updatedAt}; New note, list, select, search, delete

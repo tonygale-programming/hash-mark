@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
-import { Button, Chip, LinkButton, SegmentedControl, Shortcut, Toggle, Tooltip } from '.';
+import { Button, Chip, LinkButton, SegmentedControl, Shortcut, Toggle } from '.';
 
 describe('Button', () => {
   it('renders a typed button with a label and decorative icon', () => {
@@ -94,34 +94,5 @@ describe('Shortcut', () => {
   it('renders one keycap per key', () => {
     const { container } = render(<Shortcut shortcut="Mod+Shift+M" />);
     expect(container.querySelectorAll('kbd')).toHaveLength(3);
-  });
-});
-
-describe('Tooltip', () => {
-  it('describes the control and shows on keyboard focus', async () => {
-    render(
-      <Tooltip label="Show all Markdown markers" shortcut="Mod+/">
-        <button type="button">Show syntax</button>
-      </Tooltip>,
-    );
-    const tooltip = screen.getByRole('tooltip', { hidden: true });
-    const button = screen.getByRole('button', { name: 'Show syntax' });
-    expect(button).toHaveAttribute('aria-describedby', tooltip.id);
-    expect(tooltip).not.toBeVisible();
-
-    await userEvent.tab();
-    expect(await screen.findByRole('tooltip')).toBeVisible();
-
-    await userEvent.keyboard('{Escape}');
-    expect(tooltip).not.toBeVisible();
-  });
-
-  it('does not duplicate the name of icon-only controls', () => {
-    render(
-      <Tooltip label="Switch to dark theme" describe={false}>
-        <button type="button" aria-label="Switch to dark theme" />
-      </Tooltip>,
-    );
-    expect(screen.getByRole('button')).not.toHaveAttribute('aria-describedby');
   });
 });

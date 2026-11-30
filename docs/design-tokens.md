@@ -29,7 +29,7 @@ follows the system; `data-theme="light" | "dark"` (saved choice) forces one.
 | text | #000000 | #ffffff | primary text |
 | text-muted | #50525a | #a6a8b1 | secondary text, ghost links |
 | text-faint | #6c6f78 | #8c8e98 | placeholders, Markdown markers, counts (on surface only) |
-| primary | #000000 | #ffffff | toast, tooltip fill |
+| primary | #000000 | #ffffff | toast fill |
 | primary-text | #ffffff | #17181c | text on primary |
 | success | #0a5c1f | #99ffb3 | success text |
 | success-fill | #99ffb3 | #99ffb3 | "Saved" chip |

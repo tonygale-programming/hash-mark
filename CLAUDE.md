@@ -26,6 +26,8 @@ Fonts self-hosted: @fontsource/ibm-plex-sans, @fontsource/ibm-plex-mono (no exte
 - Design: identical to Curly Brace (docs/design-tokens.md) except the accent: Hash Mark #00BFFF, Curly Brace #FFBF00.
   Accent = on/selected and the one main action (New note). 1.5px outlines, 1.5px accent focus ring, no shadows,
   no gradients, pill controls 32px (40px touch), IBM Plex Sans / Mono, Lucide icons 16px.
+- No tooltips: buttons must be self-explanatory (clear label or obvious icon, aria-label on icon-only).
+  Shortcuts are shown in the Shortcuts dialog, not on hover.
 
 ## Conventions
 - Small components, feature folders: `src/features/<feature>/`.

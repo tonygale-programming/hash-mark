@@ -40,7 +40,7 @@ Implemented in `src/features/editor/slashMenu.ts` (Math and Diagram arrive with 
 ## 4. Selection toolbar
 - Floating pill above a non-empty selection: Bold, Italic, Strikethrough, Inline code, Link | Turn into ▾.
   No Highlight: `==text==` is not GFM, so Read mode and other apps would not render it.
-- Buttons toggle (Bold again removes **). Tooltip shows name + shortcut.
+- Buttons toggle (Bold again removes **). No tooltips; shortcuts are in the Shortcuts dialog.
 - Turn into: Heading 1–3, Bulleted list, Numbered list, To-do list, Quote, Code block; it names the
   current block type.
 - Appears after the mouse is released, not while dragging; on touch it sits below the selection.
