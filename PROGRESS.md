@@ -24,7 +24,7 @@ How the shipped code works: docs/architecture.md.
 - [x] Slash menu
 - [x] Shortcuts dialog (`?`), Mod+O / Mod+S, Sample and Clear (as Curly Brace)
 - [x] Selection toolbar (spec §4)
-- [ ] Clickable task checkboxes in Read mode and the Split preview (the Write-mode checkbox is a live-preview widget, M4)
+- [x] Clickable task checkboxes in Read mode and the Split preview (the Write-mode checkbox is a live-preview widget, M4)
 
 ## M3 — Share
 - [ ] Share link: lz-string → URL fragment, opens in Read mode, nothing sent to a server (spec §12).
@@ -57,10 +57,8 @@ How the shipped code works: docs/architecture.md.
 - [ ] Accessibility pass, Lighthouse ≥ 95
 
 ## Next up
-M2 — Clickable task checkboxes in Read mode and the Split preview:
-- Clicking a rendered `- [ ]` / `- [x]` toggles that line in the Markdown (map the checkbox to its
-  source line, e.g. `data-line` from the Read pipeline, which M4's synced scroll needs too).
-- The Write-mode checkbox is a live-preview widget and waits for M4.
+M2 is done. M3 — Share link (spec §12): lz-string → URL fragment, opens in Read mode, nothing sent
+to a server. Turn on the Share link button in the toolbar.
 
 ## Known limits
 - In the editor `[!NOTE]` still looks like a link (fixed by live preview, M4).

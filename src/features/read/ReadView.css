@@ -89,6 +89,15 @@
   opacity: 1;
 }
 
+/* Clickable: ticking a box ticks the task in the Markdown */
+.prose .task-list-item input:enabled {
+  cursor: pointer;
+}
+
+.prose .task-list-item input:enabled:not(:checked):hover {
+  background-color: var(--surface-hover);
+}
+
 .prose .task-list-item input:checked {
   background-color: var(--accent);
   background-image: var(--check-on-accent);

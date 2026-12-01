@@ -2,7 +2,13 @@ import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState 
 import { readString, writeString } from '../../lib/storage';
 import { NARROW_QUERY, useMediaQuery } from '../../lib/useMediaQuery';
 import { ConfirmDialog, Toast, useToast } from '../../ui';
-import { focusEditor, forgetEditorState, replaceDocument } from '../editor/editorStateCache';
+import {
+  changeDocument,
+  focusEditor,
+  forgetEditorState,
+  replaceDocument,
+} from '../editor/editorStateCache';
+import { applyChange, isNoOp, taskChange } from '../read/taskLines';
 import { appCommand } from '../../commands/appCommands';
 import type { AppCommandContext } from '../../commands/types';
 import { effectiveMode, nextMode, type Mode } from '../editor/mode';
@@ -157,6 +163,16 @@ export function AppShell() {
     if (!replaceDocument(id, text)) handleChange(id, text);
   }
 
+  /** Ticks a task from Read mode or the Split preview, as one undoable edit, and saves it. */
+  function setTask(id: string, line: number, done: boolean): boolean {
+    if (id !== note?.id) return false;
+    const change = taskChange(markdown, line, done);
+    if (!change) return false;
+    if (isNoOp(markdown, change)) return true;
+    if (!changeDocument(id, change)) handleChange(id, applyChange(markdown, change));
+    return true;
+  }
+
   /**
    * Sample (as in Curly Brace): an empty note gets the sample; a note with text keeps it and the
    * sample opens as a new note, so one click never overwrites writing.
@@ -269,6 +285,7 @@ export function AppShell() {
           note={notes ? note : undefined}
           markdown={markdown}
           onChange={handleChange}
+          onSetTask={setTask}
           autoFocus={note !== undefined && focusNoteId === note.id}
           dragging={dragging}
         />

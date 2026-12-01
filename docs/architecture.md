@@ -93,6 +93,12 @@ docs/editor-ux-spec.md; colors and type are in docs/design-tokens.md.
   tables get a scroll wrapper; GitHub alerts (`> [!NOTE]` …) become titled callouts.
 - Footnote links scroll in place and never change the URL fragment (reserved for share links).
 - `ReadView` is lazy-loaded and also draws the right side of Split.
+- Task checkboxes are clickable: the polish step enables them, adds `data-line` (the item's source
+  line, kept through sanitizing) and names each box by its task's text. A click goes up to
+  `AppShell.setTask`, which changes that one character (`taskLines.ts`, no CodeMirror) through
+  `changeDocument` (the open editor, or the cached editor state) so it is one undoable edit. If the
+  line is no longer a task the box springs back. A box ticked from the keyboard keeps focus after
+  the HTML is replaced.
 
 ## Files (`src/features/files/`)
 - Open file (picker, several at once) and drag and drop anywhere on the window make one note per file;

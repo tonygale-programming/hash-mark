@@ -35,7 +35,23 @@ describe('renderMarkdown', () => {
     expect(html.querySelector('a')?.getAttribute('href')).toBe('http://www.example.com');
     const boxes = [...html.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
     expect(boxes.map((box) => box.checked)).toEqual([true, false]);
-    expect(boxes.every((box) => box.disabled)).toBe(true);
+    expect(boxes.every((box) => !box.disabled)).toBe(true);
+  });
+
+  it('makes task checkboxes clickable: source line and the task as their name', () => {
+    const html = dom(
+      ['Plans', '', '- [ ] Pack **bags**', '  - [x] Socks', '', '1. [x] Book', '', '   Loose'].join(
+        '\n',
+      ),
+    );
+    const boxes = [...html.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+    expect(boxes.map((box) => box.dataset.line)).toEqual(['3', '4', '6']);
+    // A task's name leaves out its sub-tasks.
+    expect(boxes.map((box) => box.getAttribute('aria-label'))).toEqual([
+      'Pack bags',
+      'Socks',
+      'Book',
+    ]);
   });
 
   it('keeps the code block language class', () => {

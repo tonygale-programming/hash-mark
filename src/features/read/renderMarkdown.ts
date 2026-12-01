@@ -12,6 +12,8 @@ type HastNode = {
   value?: string;
   properties?: Record<string, unknown>;
   children?: HastNode[];
+  /** Where the node came from in the Markdown (kept through sanitizing). */
+  position?: { start: { line: number } };
 };
 
 const ALERTS: Record<string, string> = {
@@ -50,10 +52,38 @@ function toCallout(quote: HastNode): boolean {
   return true;
 }
 
+/** Text of a node, leaving out nested lists (a task's own words, not its sub-tasks). */
+function ownText(node: HastNode): string {
+  if (node.type === 'text') return node.value ?? '';
+  if (node.tagName === 'ul' || node.tagName === 'ol') return '';
+  return (node.children ?? []).map(ownText).join('');
+}
+
+/**
+ * A task item's checkbox becomes clickable: enabled, named by the task's text, and tagged with the
+ * source line (`data-line`) so a click can tick that line in the Markdown. In a loose list the box
+ * sits inside the item's first paragraph.
+ */
+function enableTask(item: HastNode) {
+  const line = item.position?.start.line;
+  const first = item.children?.find((child) => child.type === 'element');
+  const holder = first?.tagName === 'p' ? first : item;
+  const box = holder.children?.find(
+    (child) => child.tagName === 'input' && child.properties?.type === 'checkbox',
+  );
+  if (!box || !line) return;
+  const props = (box.properties ??= {});
+  delete props.disabled;
+  props.dataLine = line;
+  // The words beside the box: the item's own text, or its first paragraph in a loose list.
+  props.ariaLabel = ownText(holder).replace(/\s+/g, ' ').trim() || 'Task';
+}
+
 /**
  * Runs after sanitizing, so it only adds safe attributes:
  * external links open in a new tab, images load lazily without a referrer,
- * tables get a scroll wrapper for narrow screens, and GitHub alerts become callouts.
+ * tables get a scroll wrapper for narrow screens, GitHub alerts become callouts, and task
+ * checkboxes become clickable.
  */
 function rehypeReadPolish() {
   return (tree: HastNode) => {
@@ -76,6 +106,7 @@ function rehypeReadPolish() {
           props.referrerPolicy = 'no-referrer';
         }
         if (child.tagName === 'blockquote') toCallout(child);
+        if (child.tagName === 'li') enableTask(child);
         if (child.tagName === 'table') {
           children[index] = {
             type: 'element',

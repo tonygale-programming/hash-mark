@@ -1,17 +1,51 @@
-import { useDeferredValue, useMemo, type MouseEvent } from 'react';
+import { useDeferredValue, useLayoutEffect, useMemo, useRef, type MouseEvent } from 'react';
 import { renderMarkdown } from './renderMarkdown';
 import './ReadView.css';
 
+export type ReadViewProps = {
+  markdown: string;
+  /**
+   * A task checkbox was clicked: set the task on this source line (1-based) to done or not done.
+   * Returns false when it could not (the box then springs back).
+   */
+  onSetTask?: (line: number, done: boolean) => boolean;
+};
+
 /** Rendered, sanitized document. Rendering is deferred so typing in Split stays responsive. */
-export function ReadView({ markdown }: { markdown: string }) {
+export function ReadView({ markdown, onSetTask }: ReadViewProps) {
   const deferred = useDeferredValue(markdown);
   const html = useMemo(() => renderMarkdown(deferred), [deferred]);
+  const articleRef = useRef<HTMLElement>(null);
+  /** The checkbox that had focus when it was ticked; the new HTML replaces it, so focus it again. */
+  const refocusLine = useRef<string | null>(null);
 
-  // In-page links (footnotes) scroll within the document instead of changing the URL fragment,
-  // which is reserved for share links.
+  useLayoutEffect(() => {
+    const line = refocusLine.current;
+    if (!line) return;
+    const box = articleRef.current?.querySelector<HTMLElement>(
+      `input[data-line="${CSS.escape(line)}"]`,
+    );
+    if (!box || box === document.activeElement) return;
+    refocusLine.current = null;
+    box.focus({ preventScroll: true });
+  }, [html]);
+
+  function onTaskClick(box: HTMLInputElement) {
+    const line = Number(box.dataset.line);
+    if (!onSetTask || !Number.isInteger(line) || !onSetTask(line, box.checked)) return false;
+    if (document.activeElement === box) refocusLine.current = box.dataset.line!;
+    return true;
+  }
+
   function onClick(event: MouseEvent<HTMLElement>) {
-    const link = (event.target as Element).closest('a');
-    const href = link?.getAttribute('href');
+    const clicked = event.target as Element;
+    if (clicked instanceof HTMLInputElement && clicked.type === 'checkbox') {
+      if (!onTaskClick(clicked)) event.preventDefault();
+      return;
+    }
+    // In-page links (footnotes) scroll within the document instead of changing the URL fragment,
+    // which is reserved for share links.
+    const href = clicked.closest('a')?.getAttribute('href');
     if (!href?.startsWith('#')) return;
     event.preventDefault();
     const target = event.currentTarget.querySelector(`[id="${CSS.escape(href.slice(1))}"]`);
@@ -31,6 +65,11 @@ export function ReadView({ markdown }: { markdown: string }) {
   }
 
   return (
-    <article className="doc prose" onClick={onClick} dangerouslySetInnerHTML={{ __html: html }} />
+    <article
+      ref={articleRef}
+      className="doc prose"
+      onClick={onClick}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
   );
 }

@@ -230,6 +230,47 @@ describe('Read mode', () => {
       await within(main).findByRole('heading', { level: 2, name: 'Live preview' }),
     ).toBeInTheDocument();
   });
+
+  it('ticks a task in the Markdown and saves it, keeping keyboard focus', async () => {
+    const user = userEvent.setup();
+    await renderWithNotes();
+    replaceDoc('# Trip\n\n- [ ] Pack\n- [x] Book');
+    await user.click(screen.getByRole('radio', { name: 'Read' }));
+    const pack = await screen.findByRole('checkbox', { name: 'Pack' });
+    expect(pack).not.toBeChecked();
+
+    await user.click(pack);
+    await waitFor(async () =>
+      expect((await db.notes.toArray()).map((n) => n.markdown)).toContain(
+        '# Trip\n\n- [x] Pack\n- [x] Book',
+      ),
+    );
+    expect(screen.getByRole('checkbox', { name: 'Pack' })).toBeChecked();
+
+    // Space on a focused box: the re-rendered box keeps focus.
+    act(() => screen.getByRole('checkbox', { name: 'Book' }).focus());
+    await user.keyboard(' ');
+    await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Book' })).not.toBeChecked());
+    expect(screen.getByRole('checkbox', { name: 'Book' })).toHaveFocus();
+
+    // Both ticks are undoable in the editor.
+    await user.click(screen.getByRole('radio', { name: 'Write' }));
+    await screen.findByRole('textbox', { name: 'Note' });
+    expect(editorView().state.doc.toString()).toBe('# Trip\n\n- [x] Pack\n- [ ] Book');
+    act(() => {
+      undo(editorView());
+    });
+    expect(editorView().state.doc.toString()).toBe('# Trip\n\n- [x] Pack\n- [x] Book');
+  });
+
+  it('ticks a task from the Split preview through the editor', async () => {
+    const user = userEvent.setup();
+    await renderWithNotes();
+    replaceDoc('- [ ] Pack');
+    await user.click(screen.getByRole('radio', { name: 'Split' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Pack' }));
+    await waitFor(() => expect(editorView().state.doc.toString()).toBe('- [x] Pack'));
+  });
 });
 
 describe('Status bar stats', () => {
