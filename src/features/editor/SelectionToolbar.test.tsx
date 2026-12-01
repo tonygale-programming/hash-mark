@@ -72,6 +72,30 @@ describe('selection toolbar', () => {
     expect(await screen.findByRole('toolbar', { name: 'Format' })).toBeInTheDocument();
   });
 
+  it('is not stuck hidden after a right-click (its menu swallows the release)', async () => {
+    const view = await editorWith('Say hello now');
+    await act(async () => {
+      fireEvent.pointerDown(view.contentDOM, { pointerType: 'mouse', button: 2 });
+    });
+    await select(view, 4, 9);
+    expect(await screen.findByRole('toolbar', { name: 'Format' })).toBeInTheDocument();
+  });
+
+  it('is one Tab stop, the item used last', async () => {
+    const user = userEvent.setup();
+    const view = await editorWith('Say hello now');
+    await select(view, 4, 9);
+    const bar = await screen.findByRole('toolbar', { name: 'Format' });
+    const stops = () =>
+      within(bar)
+        .getAllByRole('button')
+        .filter((b) => b.tabIndex === 0);
+    expect(stops()).toEqual([within(bar).getByRole('button', { name: 'Bold' })]);
+    act(() => within(bar).getByRole('button', { name: 'Bold' }).focus());
+    await user.keyboard('{ArrowRight}');
+    expect(stops()).toEqual([within(bar).getByRole('button', { name: 'Italic' })]);
+  });
+
   it('stays hidden when a note comes back without focus (another mode, another note)', async () => {
     const view = await editorWith('Say hello now');
     await select(view, 4, 9);

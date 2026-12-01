@@ -220,3 +220,13 @@
   outline: none;
   box-shadow: none;
 }
+
+/* A remote image not loaded in a shared note: its alt text in a dashed frame (SharedView). */
+.prose .remote-image {
+  display: inline-block;
+  padding: var(--space-4) var(--space-8);
+  border: var(--border-width) dashed var(--border-subtle);
+  border-radius: var(--radius-small);
+  color: var(--text-muted);
+  font: var(--type-hint);
+}

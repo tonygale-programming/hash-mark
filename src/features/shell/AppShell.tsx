@@ -81,8 +81,14 @@ export function AppShell() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   /** After a delete, move focus to a note (or search) once the deleted note has left the list. */
   const afterDelete = useRef<{ deletedId: string; focusId: string | undefined } | null>(null);
-  /** "Save to my notes" is storing the shared note. */
+  /**
+   * "Save to my notes" is storing (or has stored) the open shared note. It stays set until the
+   * shared view is gone: a click that lands after the save but before the view closes would
+   * otherwise save a second copy.
+   */
   const savingShared = useRef(false);
+  /** The shared view just closed from its own buttons: put focus in the note shown instead. */
+  const focusAfterShared = useRef(false);
 
   const shownMode = effectiveMode(mode, narrow);
   // A missing or stale selection falls back to the most recently edited note.
@@ -110,6 +116,23 @@ export function AppShell() {
       : null;
     (item ?? searchRef.current)?.focus();
   }, [notes]);
+
+  // After Close or Save in the shared view its buttons are gone; in Read mode focus the document
+  // (Write and Split focus the editor through autoFocus).
+  useEffect(() => {
+    if (shared !== null || !focusAfterShared.current) return;
+    focusAfterShared.current = false;
+    if (shownMode !== 'read') return;
+    const main = document.querySelector<HTMLElement>('main[aria-label="Document"]');
+    if (!main) return;
+    main.tabIndex = -1;
+    main.addEventListener('blur', () => main.removeAttribute('tabindex'), { once: true });
+    main.focus({ preventScroll: true });
+  }, [shared, shownMode]);
+
+  useEffect(() => {
+    if (shared === null) savingShared.current = false;
+  }, [shared]);
 
   useAppShortcuts((command) => command.run(appContext()));
 
@@ -216,18 +239,29 @@ export function AppShell() {
 
   /** "Save to my notes" on a shared note: it becomes a note of yours, shown in Read mode. */
   async function saveShared() {
-    // The shared view stays open until the note is stored: a second click meanwhile is ignored.
+    // One save per shared view, however quickly Save is clicked again (see savingShared).
     if (shared === null || savingShared.current) return;
     savingShared.current = true;
+    let created: Note;
     try {
       await saver.flush();
-      const created = await createNote(db, shared);
-      setMode('read');
-      showNote(created.id);
-      showToast('Saved to your notes');
-    } finally {
+      created = await createNote(db, shared);
+    } catch {
       savingShared.current = false;
+      showToast('Couldn’t save the note in this browser.', 'danger');
+      return;
     }
+    setMode('read');
+    focusAfterShared.current = true;
+    showNote(created.id);
+    showToast('Saved to your notes');
+  }
+
+  /** "Close" on a shared note: back to your note, with focus in it. */
+  function closeSharedView() {
+    focusAfterShared.current = true;
+    closeShared();
+    if (note) setFocusNoteId(note.id);
   }
 
   /** Ticks a task in a shared note (in memory; kept if the note is saved). */
@@ -357,7 +391,7 @@ export function AppShell() {
           <SharedView
             markdown={shared}
             onSave={() => void saveShared()}
-            onClose={closeShared}
+            onClose={closeSharedView}
             onSetTask={setSharedTask}
           />
         ) : (

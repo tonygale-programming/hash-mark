@@ -4,6 +4,7 @@ import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
+import { taskChange } from './taskLines';
 
 /** Minimal hast shapes for the tree walk below (avoids depending on @types/hast directly). */
 type HastNode = {
@@ -62,16 +63,17 @@ function ownText(node: HastNode): string {
 /**
  * A task item's checkbox becomes clickable: enabled, named by the task's text, and tagged with the
  * source line (`data-line`) so a click can tick that line in the Markdown. In a loose list the box
- * sits inside the item's first paragraph.
+ * sits inside the item's first paragraph. Only when that line holds the "[ ]" a click can change
+ * (`taskChange`); odd forms such as "- - [ ] x" or a task in a footnote stay read-only.
  */
-function enableTask(item: HastNode) {
+function enableTask(item: HastNode, source: string) {
   const line = item.position?.start.line;
   const first = item.children?.find((child) => child.type === 'element');
   const holder = first?.tagName === 'p' ? first : item;
   const box = holder.children?.find(
     (child) => child.tagName === 'input' && child.properties?.type === 'checkbox',
   );
-  if (!box || !line) return;
+  if (!box || !line || !taskChange(source, line, true)) return;
   const props = (box.properties ??= {});
   delete props.disabled;
   props.dataLine = line;
@@ -79,14 +81,36 @@ function enableTask(item: HastNode) {
   props.ariaLabel = ownText(holder).replace(/\s+/g, ' ').trim() || 'Task';
 }
 
+const REMOTE = /^(https?:)?\/\//i;
+
+/** In place of a remote image that is not loaded: its alt text, so the reader knows what is there. */
+function blockedImage(img: HastNode): HastNode {
+  const alt = typeof img.properties?.alt === 'string' ? img.properties.alt.trim() : '';
+  return {
+    type: 'element',
+    tagName: 'span',
+    properties: { className: ['remote-image'] },
+    children: [{ type: 'text', value: alt ? `Image: ${alt}` : 'Image' }],
+  };
+}
+
+type PolishOptions = {
+  /**
+   * Shared notes: images from other sites are not loaded until the reader asks, so opening a link
+   * does not tell the sender's chosen servers who opened it and when.
+   */
+  blockRemoteImages?: boolean;
+};
+
 /**
  * Runs after sanitizing, so it only adds safe attributes:
  * external links open in a new tab, images load lazily without a referrer,
  * tables get a scroll wrapper for narrow screens, GitHub alerts become callouts, and task
  * checkboxes become clickable.
  */
-function rehypeReadPolish() {
-  return (tree: HastNode) => {
+function rehypeReadPolish({ blockRemoteImages = false }: PolishOptions = {}) {
+  return (tree: HastNode, file: { value: unknown }) => {
+    const source = String(file.value);
     const walk = (node: HastNode) => {
       const children = node.children;
       if (!children) return;
@@ -102,11 +126,15 @@ function rehypeReadPolish() {
           props.rel = ['noopener', 'noreferrer'];
         }
         if (child.tagName === 'img') {
+          if (blockRemoteImages && typeof props.src === 'string' && REMOTE.test(props.src)) {
+            children[index] = blockedImage(child);
+            return;
+          }
           props.loading = 'lazy';
           props.referrerPolicy = 'no-referrer';
         }
         if (child.tagName === 'blockquote') toCallout(child);
-        if (child.tagName === 'li') enableTask(child);
+        if (child.tagName === 'li') enableTask(child, source);
         if (child.tagName === 'table') {
           children[index] = {
             type: 'element',
@@ -127,15 +155,21 @@ function rehypeReadPolish() {
 // sanitizer must not prefix again or footnote links break. Revisit if raw HTML is ever allowed.
 const schema = { ...defaultSchema, clobberPrefix: '' };
 
-const processor = unified()
-  .use(remarkParse)
-  .use(remarkGfm)
-  .use(remarkRehype)
-  .use(rehypeSanitize, schema)
-  .use(rehypeReadPolish)
-  .use(rehypeStringify);
+function makeProcessor(options: PolishOptions) {
+  return unified()
+    .use(remarkParse)
+    .use(remarkGfm)
+    .use(remarkRehype)
+    .use(rehypeSanitize, schema)
+    .use(rehypeReadPolish, options)
+    .use(rehypeStringify);
+}
+
+const processor = makeProcessor({});
+const blockingProcessor = makeProcessor({ blockRemoteImages: true });
 
 /** Markdown → sanitized HTML string, safe for innerHTML. */
-export function renderMarkdown(markdown: string): string {
-  return String(processor.processSync(markdown));
+export function renderMarkdown(markdown: string, options: PolishOptions = {}): string {
+  const chosen = options.blockRemoteImages ? blockingProcessor : processor;
+  return String(chosen.processSync(markdown));
 }

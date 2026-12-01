@@ -4,12 +4,13 @@ import { appCommandFor } from '../../commands/keymap';
 import type { AppCommand } from '../../commands/types';
 
 /** The editor, a field or anything editable: single-key shortcuts such as "?" must not fire there. */
+/** Inputs that take typed text; a checkbox or radio does not, so "?" still works there. */
+const TYPING_TARGET =
+  'input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"]), ' +
+  'textarea, select, [contenteditable]:not([contenteditable="false"])';
+
 function isTypingTarget(target: EventTarget | null) {
-  return (
-    target instanceof Element &&
-    target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])') !==
-      null
-  );
+  return target instanceof Element && target.closest(TYPING_TARGET) !== null;
 }
 
 /**

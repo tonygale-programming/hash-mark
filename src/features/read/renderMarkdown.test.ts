@@ -59,6 +59,32 @@ describe('renderMarkdown', () => {
     expect(html.querySelector('pre > code')?.className).toBe('language-js');
   });
 
+  it('leaves boxes read-only when a click could not change their line', () => {
+    for (const markdown of ['- - [ ] x', '-\n  [ ] x', '- > - [ ] x', 'Hi[^1]\n\n[^1]: - [ ] x']) {
+      const boxes = [...dom(markdown).querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+      expect(boxes.length, markdown).toBeGreaterThan(0);
+      expect(
+        boxes.every((box) => box.disabled && !box.dataset.line),
+        markdown,
+      ).toBe(true);
+    }
+  });
+
+  it('holds back remote images when asked (shared notes), keeping their alt text', () => {
+    const markdown =
+      '![Map](https://example.com/map.png) ![](//cdn.example.com/a.png) ![Local](pic.png)';
+    const host = document.createElement('div');
+    host.innerHTML = renderMarkdown(markdown, { blockRemoteImages: true });
+    expect([...host.querySelectorAll('img')].map((img) => img.getAttribute('src'))).toEqual([
+      'pic.png',
+    ]);
+    expect([...host.querySelectorAll('.remote-image')].map((el) => el.textContent)).toEqual([
+      'Image: Map',
+      'Image',
+    ]);
+    expect(dom(markdown).querySelectorAll('img')).toHaveLength(3);
+  });
+
   it('opens external links in a new tab safely', () => {
     const link = dom('[Docs](https://example.com)').querySelector('a');
     expect(link?.getAttribute('target')).toBe('_blank');

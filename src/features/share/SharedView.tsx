@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react';
-import { FilePlus, X } from 'lucide-react';
+import { lazy, Suspense, useState } from 'react';
+import { FilePlus, Image as ImageIcon, X } from 'lucide-react';
 import { Button } from '../../ui';
 import './SharedView.css';
 
@@ -17,17 +17,30 @@ export type SharedViewProps = {
 
 /**
  * A note opened from a share link (docs/editor-ux-spec.md §12), in Read mode. It is not stored on
- * this device until "Save to my notes"; "Close" goes back to your own notes.
+ * this device until "Save to my notes"; "Close" goes back to your own notes. Images from other
+ * sites wait for "Show images", so opening a link tells nobody but the reader.
  */
 export function SharedView({ markdown, onSave, onClose, onSetTask }: SharedViewProps) {
+  const [showImages, setShowImages] = useState(false);
+  const [blockedImages, setBlockedImages] = useState(0);
+  const hidingImages = !showImages && blockedImages > 0;
+
   return (
     <main className="pane editor-pane" data-mode="read" aria-label="Document">
       <div className="shared-bar">
         <p className="shared-bar__text">
           <span className="shared-bar__title">Shared note</span>
-          <span className="shared-bar__hint">Not saved on this device</span>
+          <span className="shared-bar__hint">
+            Not saved on this device
+            {hidingImages && ' · Images from other sites are hidden'}
+          </span>
         </p>
         <div className="shared-bar__actions">
+          {hidingImages && (
+            <Button variant="ghost" icon={ImageIcon} onClick={() => setShowImages(true)}>
+              Show images
+            </Button>
+          )}
           <Button icon={FilePlus} onClick={onSave}>
             Save to my notes
           </Button>
@@ -37,7 +50,12 @@ export function SharedView({ markdown, onSave, onClose, onSetTask }: SharedViewP
         </div>
       </div>
       <Suspense fallback={<div className="doc" aria-busy="true" />}>
-        <ReadView markdown={markdown} onSetTask={onSetTask} />
+        <ReadView
+          markdown={markdown}
+          onSetTask={onSetTask}
+          blockRemoteImages={!showImages}
+          onBlockedImages={setBlockedImages}
+        />
       </Suspense>
     </main>
   );

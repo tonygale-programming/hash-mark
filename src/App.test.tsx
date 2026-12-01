@@ -379,6 +379,15 @@ describe('Shortcuts dialog', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('opens with "?" while a task checkbox has focus', async () => {
+    await renderWithNotes();
+    await userEvent.click(screen.getByRole('radio', { name: 'Read' }));
+    const box = await screen.findByRole('checkbox', { name: 'Open Hash Mark' });
+    act(() => box.focus());
+    fireEvent.keyDown(box, { key: '?', code: 'Slash', shiftKey: true });
+    expect(await screen.findByRole('dialog', { name: 'Keyboard shortcuts' })).toBeInTheDocument();
+  });
+
   it('opens a file with Mod+O and downloads with Mod+S', async () => {
     Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:x'), revokeObjectURL: vi.fn() });
     const downloads: string[] = [];
@@ -680,6 +689,30 @@ describe('Share link', () => {
     await waitFor(() => expect(screen.queryByText('Shared note')).not.toBeInTheDocument());
     const saved = (await db.notes.toArray()).filter((n) => n.markdown === '# From a friend');
     expect(saved).toHaveLength(1);
+  });
+
+  it('puts focus in your note after Close, and in the saved note after Save', async () => {
+    openWithLink('# From a friend');
+    const { unmount } = render(<App />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Note' })).toHaveFocus());
+    unmount();
+
+    openWithLink('# From a friend');
+    render(<App />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Save to my notes' }));
+    await waitFor(() => expect(screen.getByRole('main', { name: 'Document' })).toHaveFocus());
+  });
+
+  it('holds back images from other sites until asked', async () => {
+    openWithLink('# Map\n\n![Old town](https://example.com/map.png)');
+    render(<App />);
+    const main = screen.getByRole('main');
+    expect(await within(main).findByText('Image: Old town')).toBeInTheDocument();
+    expect(within(main).queryByRole('img')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Show images' }));
+    expect(await within(main).findByRole('img', { name: 'Old town' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Show images' })).not.toBeInTheDocument();
   });
 
   it('closes back to your own note and drops the link from the address', async () => {

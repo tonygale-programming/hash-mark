@@ -4,6 +4,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type FocusEvent,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
 import type { EditorState } from '@codemirror/state';
@@ -22,7 +23,13 @@ import './SelectionToolbar.css';
 
 type Props = { view: EditorView; state: EditorState };
 
-/** Moves focus between the toolbar's own buttons with the arrow keys (ARIA toolbar pattern). */
+/** The format buttons, then "Turn into": the toolbar's items in focus order. */
+const ITEM_COUNT = FORMAT_COMMANDS.length + 1;
+
+/**
+ * ARIA toolbar pattern: the toolbar is one Tab stop (the item used last), and the arrow keys, Home
+ * and End move between its buttons.
+ */
 function moveFocus(event: ReactKeyboardEvent<HTMLDivElement>) {
   const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
   const home = event.key === 'Home';
@@ -48,8 +55,20 @@ function moveFocus(event: ReactKeyboardEvent<HTMLDivElement>) {
  * registry command.
  */
 export function SelectionToolbar({ view, state }: Props) {
+  /** The item Tab lands on. */
+  const [active, setActive] = useState(0);
   // The pill's size follows its content ("Turn into" names the block): place it again after a render.
   useLayoutEffect(() => repositionTooltips(view));
+
+  function onFocus(event: FocusEvent<HTMLDivElement>) {
+    const items = [
+      ...event.currentTarget.querySelectorAll<HTMLButtonElement>('.selection-toolbar__item'),
+    ];
+    // React types the target as the bar itself; it is whichever button took focus.
+    const target: EventTarget = event.target;
+    const index = items.findIndex((item) => item === target);
+    if (index >= 0 && index < ITEM_COUNT) setActive(index);
+  }
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
     moveFocus(event);
@@ -67,12 +86,14 @@ export function SelectionToolbar({ view, state }: Props) {
       aria-orientation="horizontal"
       className="selection-toolbar__bar"
       onKeyDown={onKeyDown}
+      onFocus={onFocus}
     >
-      {FORMAT_COMMANDS.map((command) => (
+      {FORMAT_COMMANDS.map((command, index) => (
         <Button
           key={command.id}
           variant="ghost"
           icon={command.icon}
+          tabIndex={index === active ? 0 : -1}
           className="selection-toolbar__item"
           aria-label={command.label}
           aria-pressed={command.isActive?.(state) ?? false}
@@ -80,12 +101,12 @@ export function SelectionToolbar({ view, state }: Props) {
         />
       ))}
       <span role="separator" aria-orientation="vertical" className="selection-toolbar__divider" />
-      <TurnIntoMenu view={view} state={state} />
+      <TurnIntoMenu view={view} state={state} tabIndex={active === ITEM_COUNT - 1 ? 0 : -1} />
     </div>
   );
 }
 
-function TurnIntoMenu({ view, state }: Props) {
+function TurnIntoMenu({ view, state, tabIndex }: Props & { tabIndex: number }) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -159,6 +180,7 @@ function TurnIntoMenu({ view, state }: Props) {
       <Button
         ref={triggerRef}
         variant="ghost"
+        tabIndex={tabIndex}
         className="selection-toolbar__item turn-into__trigger"
         aria-label={`Turn into: ${label}`}
         aria-haspopup="menu"

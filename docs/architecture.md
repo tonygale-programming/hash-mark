@@ -94,7 +94,8 @@ docs/editor-ux-spec.md; colors and type are in docs/design-tokens.md.
 - Footnote links scroll in place and never change the URL fragment (reserved for share links).
 - `ReadView` is lazy-loaded and also draws the right side of Split.
 - Task checkboxes are clickable: the polish step enables them, adds `data-line` (the item's source
-  line, kept through sanitizing) and names each box by its task's text. A click goes up to
+  line, kept through sanitizing) and names each box by its task's text. A box is enabled only when
+  `taskChange` finds its "[ ]" on that line; clicks are ignored while a Split preview is behind. A click goes up to
   `AppShell.setTask`, which changes that one character (`taskLines.ts`, no CodeMirror) through
   `changeDocument` (the open editor, or the cached editor state) so it is one undoable edit. If the
   line is no longer a task the box springs back. A box ticked from the keyboard keeps focus after
@@ -108,6 +109,8 @@ docs/editor-ux-spec.md; colors and type are in docs/design-tokens.md.
   says nothing is uploaded.
 - `useSharedNote` reads the fragment on load and on `hashchange` (a link pasted into an open tab,
   Back). A broken link is dropped from the address with an error toast.
+- In a shared note, images from other sites are not loaded (`renderMarkdown` `blockRemoteImages`
+  shows their alt text) until "Show images", so opening a link tells no server who opened it.
 - While a shared note is open, `AppShell` shows `SharedView` (Read mode, a bar with "Save to my
   notes" and "Close") instead of `EditorPane`. Mode, Show syntax, Share link and Clear are hidden,
   no note is selected, and Download, Copy and the stats use the shared text. Ticking a task changes

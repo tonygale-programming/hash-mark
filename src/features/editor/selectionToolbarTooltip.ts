@@ -53,8 +53,11 @@ const pointerAndFocus = ViewPlugin.define((view) => {
       return;
     view.dispatch({ effects: setToolbarFlags.of(flags) });
   };
-  const onPointerDown = (event: PointerEvent) =>
+  // The main button (or a finger) only: a right-click opens a menu that swallows its release.
+  const onPointerDown = (event: PointerEvent) => {
+    if (event.button !== 0) return;
     set({ pointerDown: true, touch: event.pointerType !== 'mouse' });
+  };
   // Released anywhere (also outside the window): show the toolbar for the finished selection.
   const onPointerUp = () => set({ pointerDown: false });
   // Focus can move while CodeMirror is updating (it may focus itself), so apply it just after.
@@ -70,6 +73,8 @@ const pointerAndFocus = ViewPlugin.define((view) => {
   view.scrollDOM.addEventListener('pointerdown', onPointerDown);
   win.addEventListener('pointerup', onPointerUp);
   win.addEventListener('pointercancel', onPointerUp);
+  // Ctrl-click on macOS is button 0 but opens the menu too, which swallows the release.
+  win.addEventListener('contextmenu', onPointerUp);
   view.dom.addEventListener('focusin', onFocusIn);
   view.dom.addEventListener('focusout', onFocusOut);
   // A new editor state (another note, or a note parked when the mode changed) may carry the flags
@@ -81,6 +86,7 @@ const pointerAndFocus = ViewPlugin.define((view) => {
       view.scrollDOM.removeEventListener('pointerdown', onPointerDown);
       win.removeEventListener('pointerup', onPointerUp);
       win.removeEventListener('pointercancel', onPointerUp);
+      win.removeEventListener('contextmenu', onPointerUp);
       view.dom.removeEventListener('focusin', onFocusIn);
       view.dom.removeEventListener('focusout', onFocusOut);
     },
