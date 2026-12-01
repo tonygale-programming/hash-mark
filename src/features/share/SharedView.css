@@ -1,0 +1,36 @@
+/* The bar above a note opened from a share link: what it is, and what you can do with it. */
+.shared-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  max-width: var(--doc-width);
+  margin: 0 auto var(--space-32);
+  padding: var(--space-12) var(--space-16);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-sunken);
+}
+
+.shared-bar__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.shared-bar__title {
+  font: var(--type-title);
+}
+
+.shared-bar__hint {
+  color: var(--text-muted);
+  font: var(--type-hint);
+}
+
+.shared-bar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}

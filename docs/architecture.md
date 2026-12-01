@@ -4,7 +4,7 @@ How the shipped code is put together, by area. What is planned lives in PROGRESS
 docs/editor-ux-spec.md; colors and type are in docs/design-tokens.md.
 
 ## Bundles
-- The main bundle (shell, notes, theme, registry metadata) is about 112 kB gzip. Everything heavy loads
+- The main bundle (shell, notes, theme, registry metadata, share links) is about 114 kB gzip. Everything heavy loads
   on demand:
   - the editor (`MarkdownEditor`, about 93 kB gzip);
   - the editor commands with autocomplete and lang-markdown (`editorCommands`, about 101 kB gzip;
@@ -99,6 +99,20 @@ docs/editor-ux-spec.md; colors and type are in docs/design-tokens.md.
   `changeDocument` (the open editor, or the cached editor state) so it is one undoable edit. If the
   line is no longer a task the box springs back. A box ticked from the keyboard keeps focus after
   the HTML is replaced.
+
+## Share links (`src/features/share/`)
+- `shareLink.ts`: the note plus an end mark (NUL), lz-string `compressToEncodedURIComponent`, after
+  `#md=`. The fragment never reaches a server. The end mark means a link cut short is rejected
+  instead of showing part of a note. Links over 64,000 characters are refused (Download instead).
+- Share link is a registry command (`app.shareLink`), off for an empty note. It copies the link and
+  says nothing is uploaded.
+- `useSharedNote` reads the fragment on load and on `hashchange` (a link pasted into an open tab,
+  Back). A broken link is dropped from the address with an error toast.
+- While a shared note is open, `AppShell` shows `SharedView` (Read mode, a bar with "Save to my
+  notes" and "Close") instead of `EditorPane`. Mode, Show syntax, Share link and Clear are hidden,
+  no note is selected, and Download, Copy and the stats use the shared text. Ticking a task changes
+  the shared text in memory. Save creates a note and opens it in Read mode; Save, Close, picking a
+  note or making one drops the fragment (`replaceState`), so a reload shows your own notes.
 
 ## Files (`src/features/files/`)
 - Open file (picker, several at once) and drag and drop anywhere on the window make one note per file;

@@ -37,6 +37,7 @@ export type AppCommandContext = {
   openFile: () => void;
   download: () => void;
   copy: () => void;
+  shareLink: () => void;
   showShortcuts: () => void;
 };
 

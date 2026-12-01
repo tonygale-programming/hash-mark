@@ -7,6 +7,7 @@ import {
   FolderOpen,
   Hash,
   Keyboard,
+  Link,
   Plus,
 } from 'lucide-react';
 import type { AppCommand } from './types';
@@ -81,6 +82,14 @@ export const APP_COMMANDS: AppCommand[] = [
     keywords: ['clipboard', 'markdown source'],
     group: 'Note',
     run: (context) => context.copy(),
+  },
+  {
+    id: 'app.shareLink',
+    label: 'Share link',
+    icon: Link,
+    keywords: ['send', 'url', 'publish', 'link'],
+    group: 'Note',
+    run: (context) => context.shareLink(),
   },
   {
     id: 'app.showShortcuts',

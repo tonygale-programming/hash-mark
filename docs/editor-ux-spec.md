@@ -107,6 +107,8 @@ Implemented in `src/commands/` (types in `types.ts`):
 
 ## 12. Share link
 v1: lz-string compress Markdown → URL fragment (#), opens in Read mode; nothing sent to a server.
+The opened note is not saved on that device until "Save to my notes"; "Close" returns to your
+notes. Implemented in `src/features/share/`.
 Later: optional hosted links (short URL, update/revoke).
 
 ## 13. Screen layout (desktop, from the approved mockup)

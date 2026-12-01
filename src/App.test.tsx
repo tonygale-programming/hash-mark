@@ -8,6 +8,7 @@ import { db } from './features/notes/db';
 import { createNote } from './features/notes/notesStore';
 import { THEME_STORAGE_KEY } from './features/theme/theme';
 import { NARROW_QUERY } from './lib/useMediaQuery';
+import { readShareHash, shareUrl } from './features/share/shareLink';
 import { setMediaMatches } from './test/setup';
 
 beforeEach(async () => {
@@ -43,8 +44,7 @@ describe('App shell', () => {
     expect(screen.getByRole('banner')).toHaveTextContent('Hash Mark');
     expect(screen.getByRole('button', { name: 'New note' })).toBeInTheDocument();
     expect(screen.getByRole('radiogroup', { name: 'Mode' })).toBeInTheDocument();
-    // Not built yet (M3): shown, but off rather than silently doing nothing.
-    expect(screen.getByRole('button', { name: 'Share link' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Share link' })).toBeEnabled();
     expect(screen.getByRole('main', { name: 'Document' })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Saved');
   });
@@ -607,5 +607,96 @@ describe('under 1000px', () => {
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('complementary', { name: 'Notes' })).not.toBeInTheDocument();
     expect(notesButton).toHaveFocus();
+  });
+});
+
+describe('Share link', () => {
+  function openWithLink(markdown: string) {
+    const link = shareUrl(markdown, window.location.href);
+    if (!link.ok) throw new Error('expected a link');
+    window.history.replaceState(null, '', link.url);
+  }
+
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  it('copies a link that carries the note, and says nothing is uploaded', async () => {
+    const writeText = vi.fn(async (_text: string) => {});
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    await renderWithNotes();
+    replaceDoc('# Trip\n\n- [ ] Pack');
+    await userEvent.click(screen.getByRole('button', { name: 'Share link' }));
+    const url = writeText.mock.calls[0]![0];
+    expect(readShareHash(url.slice(url.indexOf('#')))).toBe('# Trip\n\n- [ ] Pack');
+    expect(
+      await screen.findByText('Link copied. The note is inside the link; nothing is uploaded.'),
+    ).toBeInTheDocument();
+  });
+
+  it('is off for an empty note', async () => {
+    await renderWithNotes();
+    replaceDoc('');
+    expect(screen.getByRole('button', { name: 'Share link' })).toBeDisabled();
+  });
+
+  it('opens a shared note in Read mode without saving it', async () => {
+    openWithLink('# From a friend\n\n- [ ] Call back');
+    render(<App />);
+    const main = screen.getByRole('main');
+    expect(
+      await within(main).findByRole('heading', { level: 1, name: 'From a friend' }),
+    ).toBeInTheDocument();
+    expect(within(main).getByText('Shared note')).toBeInTheDocument();
+    expect(within(main).queryByRole('textbox')).not.toBeInTheDocument();
+    // Your own note's controls wait until it is saved or closed.
+    expect(screen.queryByRole('radiogroup', { name: 'Mode' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
+    await screen.findByRole('button', { name: /^Welcome to Hash Mark/ });
+    expect(await db.notes.count()).toBe(1);
+  });
+
+  it('saves a shared note, with tasks ticked while reading', async () => {
+    const user = userEvent.setup();
+    openWithLink('# From a friend\n\n- [ ] Call back');
+    render(<App />);
+    await user.click(await screen.findByRole('checkbox', { name: 'Call back' }));
+    await user.click(screen.getByRole('button', { name: 'Save to my notes' }));
+    expect(await screen.findByText('Saved to your notes')).toBeInTheDocument();
+    await waitFor(async () =>
+      expect((await db.notes.toArray()).map((n) => n.markdown)).toContain(
+        '# From a friend\n\n- [x] Call back',
+      ),
+    );
+    expect(screen.queryByText('Shared note')).not.toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Read' })).toBeChecked();
+    expect(window.location.hash).toBe('');
+  });
+
+  it('closes back to your own note and drops the link from the address', async () => {
+    openWithLink('# From a friend');
+    render(<App />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Close' }));
+    expect(await screen.findByRole('textbox', { name: 'Note' })).toBeInTheDocument();
+    expect(window.location.hash).toBe('');
+    expect(await db.notes.count()).toBe(1);
+  });
+
+  it('says so when a link is broken', async () => {
+    window.history.replaceState(null, '', '/#md=MQAg6gpgNgxg9gWwiALnEA');
+    render(<App />);
+    expect(
+      await screen.findByText('This share link is incomplete. Ask for the link again.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Shared note')).not.toBeInTheDocument();
+    expect(window.location.hash).toBe('');
+  });
+
+  it('opens a link pasted into a tab that is already open', async () => {
+    await renderWithNotes();
+    act(() => {
+      openWithLink('# Pasted');
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Pasted' })).toBeInTheDocument();
+    expect(screen.getByText('Shared note')).toBeInTheDocument();
   });
 });

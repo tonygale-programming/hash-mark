@@ -27,8 +27,8 @@ How the shipped code works: docs/architecture.md.
 - [x] Clickable task checkboxes in Read mode and the Split preview (the Write-mode checkbox is a live-preview widget, M4)
 
 ## M3 — Share
-- [ ] Share link: lz-string → URL fragment, opens in Read mode, nothing sent to a server (spec §12).
-      The toolbar button is shown but off until then.
+- [x] Share link: lz-string → URL fragment, opens in Read mode, nothing sent to a server (spec §12).
+      The opened note is a shared view, not saved until "Save to my notes"; "Close" returns.
 
 ## M4 — Live preview (spec §2), in this order
 - [ ] Inline marks: hide emphasis, code, link and heading markers except on the active line / span
@@ -57,8 +57,9 @@ How the shipped code works: docs/architecture.md.
 - [ ] Accessibility pass, Lighthouse ≥ 95
 
 ## Next up
-M2 is done. M3 — Share link (spec §12): lz-string → URL fragment, opens in Read mode, nothing sent
-to a server. Turn on the Share link button in the toolbar.
+M4 — Live preview (spec §2), first item: inline marks. Hide emphasis, code, link and heading markers
+except on the active line / span, in the `markdownStyles.ts` decoration plugin; Show syntax turns
+hiding off.
 
 ## Known limits
 - In the editor `[!NOTE]` still looks like a link (fixed by live preview, M4).
@@ -69,6 +70,9 @@ to a server. Turn on the Share link button in the toolbar.
 - Buy Me a Coffee URL in `src/config.ts` is a placeholder (TODO).
 - The selection toolbar on touch is untested on a real phone (it goes below the selection; check
   with M6 and the WebKit e2e).
+- Share links over 64,000 characters are refused (Download instead). A link carries the note as it
+  is when copied; later edits need a new link. Hosted links (short URL, update, revoke) are "later"
+  in spec §12.
 - Dev-only `npm audit` advisory in typescript-eslint's minimatch (moderate); not shipped.
 
 ## Proposed improvements (not scheduled; pick and move into a milestone)

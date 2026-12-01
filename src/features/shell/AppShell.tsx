@@ -27,6 +27,9 @@ import { useAutosave } from '../notes/useAutosave';
 import { documentStats } from '../notes/stats';
 import { deriveTitle } from '../notes/title';
 import { useNotes } from '../notes/useNotes';
+import { shareUrl } from '../share/shareLink';
+import { SharedView } from '../share/SharedView';
+import { useSharedNote } from '../share/useSharedNote';
 import { useTheme } from '../theme/useTheme';
 import { EditorPane } from './EditorPane';
 import { Header } from './Header';
@@ -64,6 +67,16 @@ export function AppShell() {
   /** Note whose editor should take focus (a freshly created note). */
   const [focusNoteId, setFocusNoteId] = useState<string | null>(null);
 
+  /** A note opened from a share link, shown read-only until it is saved or closed. */
+  const {
+    shared,
+    setShared,
+    close: closeShared,
+  } = useSharedNote(() =>
+    showToast('This share link is incomplete. Ask for the link again.', 'danger'),
+  );
+  const viewingShared = shared !== null;
+
   const searchRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   /** After a delete, move focus to a note (or search) once the deleted note has left the list. */
@@ -73,8 +86,10 @@ export function AppShell() {
   // A missing or stale selection falls back to the most recently edited note.
   const note = notes?.find((n) => n.id === selectedId) ?? notes?.[0];
   const markdown = note && draft?.id === note.id ? draft.markdown : (note?.markdown ?? '');
+  /** What is on screen: the shared note while one is open, otherwise your note. */
+  const shownText = shared ?? markdown;
   // Deferred so counting never delays typing on long notes.
-  const deferredMarkdown = useDeferredValue(markdown);
+  const deferredMarkdown = useDeferredValue(shownText);
   const stats = useMemo(() => documentStats(deferredMarkdown), [deferredMarkdown]);
   const drawer = useDrawer(narrow, searchRef);
 
@@ -104,12 +119,14 @@ export function AppShell() {
   /** A note picked in the list: the search stays, so the next result is one click away. */
   function selectNote(id: string) {
     void saver.flush();
+    closeShared();
     setSelectedId(id);
     setFocusNoteId(null);
   }
 
   /** A note the app just made or opened: clear the search so it is listed, close the drawer. */
   function showNote(id: string, { focus = false } = {}) {
+    closeShared();
     setSelectedId(id);
     setFocusNoteId(focus ? id : null);
     setQuery('');
@@ -143,14 +160,14 @@ export function AppShell() {
   const dragging = useFileDrop((files) => void openFiles(files));
 
   function handleDownload() {
-    if (!note) return;
+    if (!note && !viewingShared) return;
     // Title from the live text: the stored title lags while a save is pending.
-    downloadMarkdown(markdownFileName(deriveTitle(markdown)), markdown);
+    downloadMarkdown(markdownFileName(deriveTitle(shownText)), shownText);
   }
 
   async function handleCopy() {
     try {
-      await navigator.clipboard.writeText(markdown);
+      await navigator.clipboard.writeText(shownText);
       showToast('Copied Markdown');
     } catch {
       showToast('Couldn’t copy. Select the text and copy it manually.', 'danger');
@@ -174,11 +191,52 @@ export function AppShell() {
   }
 
   /**
+   * Share link (spec §12): copies a link that carries the note itself in its fragment, so nothing
+   * is uploaded. A note too long for a link should travel as a file instead.
+   */
+  async function handleShareLink() {
+    if (viewingShared || !note || !markdown.trim()) return;
+    const link = shareUrl(markdown, window.location.href);
+    if (!link.ok) {
+      showToast(
+        'This note is too long for a link. Download it and send the file instead.',
+        'danger',
+      );
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(link.url);
+      showToast('Link copied. The note is inside the link; nothing is uploaded.');
+    } catch {
+      showToast('Couldn’t copy the link.', 'danger');
+    }
+  }
+
+  /** "Save to my notes" on a shared note: it becomes a note of yours, shown in Read mode. */
+  async function saveShared() {
+    if (shared === null) return;
+    await saver.flush();
+    const created = await createNote(db, shared);
+    setMode('read');
+    showNote(created.id);
+    showToast('Saved to your notes');
+  }
+
+  /** Ticks a task in a shared note (in memory; kept if the note is saved). */
+  function setSharedTask(line: number, done: boolean): boolean {
+    if (shared === null) return false;
+    const change = taskChange(shared, line, done);
+    if (!change) return false;
+    if (!isNoOp(shared, change)) setShared(applyChange(shared, change));
+    return true;
+  }
+
+  /**
    * Sample (as in Curly Brace): an empty note gets the sample; a note with text keeps it and the
    * sample opens as a new note, so one click never overwrites writing.
    */
   async function loadSample() {
-    if (note && !markdown.trim()) {
+    if (!viewingShared && note && !markdown.trim()) {
       replaceNoteText(note.id, sampleMarkdown);
       showToast('Sample loaded');
       return;
@@ -191,7 +249,7 @@ export function AppShell() {
 
   /** Clear (as in Curly Brace): empties the note; Mod+Z brings the text back. */
   function clearNote() {
-    if (!note || !markdown.trim()) return;
+    if (viewingShared || !note || !markdown.trim()) return;
     replaceNoteText(note.id, '');
     showToast('Cleared');
     focusEditor(note.id);
@@ -200,13 +258,19 @@ export function AppShell() {
   function appContext(): AppCommandContext {
     return {
       newNote: () => void handleNewNote(),
-      cycleMode: () => setMode((current) => nextMode(current, narrow)),
-      toggleShowSyntax: () => setShowSyntax((on) => !on),
+      // A shared note is read only: the view controls wait until it is saved or closed.
+      cycleMode: () => {
+        if (!viewingShared) setMode((current) => nextMode(current, narrow));
+      },
+      toggleShowSyntax: () => {
+        if (!viewingShared) setShowSyntax((on) => !on);
+      },
       loadSample: () => void loadSample(),
       clearNote,
       openFile: () => fileInputRef.current?.click(),
       download: handleDownload,
       copy: () => void handleCopy(),
+      shareLink: () => void handleShareLink(),
       showShortcuts: () => {
         setShortcutsUsed(true);
         setShortcutsOpen(true);
@@ -249,6 +313,7 @@ export function AppShell() {
         drawerButtonRef={drawer.buttonRef}
         onCommand={runCommand}
         canClear={note !== undefined && markdown.trim() !== ''}
+        sharedView={viewingShared}
       />
       <input
         ref={fileInputRef}
@@ -266,7 +331,7 @@ export function AppShell() {
       <div className="main">
         <Sidebar
           notes={notes}
-          selectedId={note?.id}
+          selectedId={viewingShared ? undefined : note?.id}
           onSelect={(id) => {
             selectNote(id);
             if (drawer.visible) drawer.close();
@@ -280,20 +345,29 @@ export function AppShell() {
           searchRef={searchRef}
         />
         {drawer.visible && <div className="scrim" aria-hidden="true" onClick={drawer.close} />}
-        <EditorPane
-          mode={shownMode}
-          note={notes ? note : undefined}
-          markdown={markdown}
-          onChange={handleChange}
-          onSetTask={setTask}
-          autoFocus={note !== undefined && focusNoteId === note.id}
-          dragging={dragging}
-        />
+        {viewingShared ? (
+          <SharedView
+            markdown={shared}
+            onSave={() => void saveShared()}
+            onClose={closeShared}
+            onSetTask={setSharedTask}
+          />
+        ) : (
+          <EditorPane
+            mode={shownMode}
+            note={notes ? note : undefined}
+            markdown={markdown}
+            onChange={handleChange}
+            onSetTask={setTask}
+            autoFocus={note !== undefined && focusNoteId === note.id}
+            dragging={dragging}
+          />
+        )}
       </div>
       <StatusBar
-        saveStatus={note ? saveStatus : undefined}
-        stats={note ? stats : undefined}
-        onCommand={note ? runCommand : undefined}
+        saveStatus={note && !viewingShared ? saveStatus : undefined}
+        stats={note || viewingShared ? stats : undefined}
+        onCommand={note || viewingShared ? runCommand : undefined}
       />
       <Toast toast={toast} />
       {shortcutsUsed && (
