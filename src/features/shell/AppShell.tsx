@@ -397,6 +397,7 @@ export function AppShell() {
             onChange={handleChange}
             onSetTask={setTask}
             autoFocus={note !== undefined && focusNoteId === note.id}
+            showSyntax={showSyntax}
             dragging={dragging}
           />
         )}

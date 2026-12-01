@@ -12,7 +12,7 @@ async function slash(page: Page, query: string, pick: string) {
 
 test.describe('M2 slash menu', () => {
   test('lists blocks, filters, and inserts them', async ({ page }) => {
-    await openNewNote(page);
+    await openNewNote(page, { showSyntax: true });
 
     // "/" opens every block; Esc closes and leaves the slash as text.
     await page.keyboard.type('/');
@@ -63,7 +63,7 @@ test.describe('M2 slash menu', () => {
   });
 
   test('stays closed inside code and words', async ({ page }) => {
-    await openNewNote(page);
+    await openNewNote(page, { showSyntax: true });
     await page.keyboard.type('and/or `cd /');
     await page.waitForTimeout(150);
     await expect(page.getByRole('listbox', { name: 'Blocks' })).toHaveCount(0);

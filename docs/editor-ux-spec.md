@@ -16,7 +16,8 @@ portable Markdown. Syntax is learned gradually through hints.
 ## 2. Live preview (Write)
 - CodeMirror decorations: Decoration.replace hides markers; mark decorations style text.
 - Widgets: clickable task checkboxes, images, horizontal rules; later KaTeX, Mermaid, tables.
-- Markers reappear when the cursor enters the line/span.
+- Markers reappear when the cursor enters the line/span: a heading's "#"s by line, inline markers
+  (emphasis, strikethrough, code, links) by span. Implemented in `src/features/editor/livePreview.ts`.
 
 ## 3. Slash menu (/)
 - Triggered by / at line start or after a space. Items: Heading 1–3, Bulleted list, Numbered list, To-do,

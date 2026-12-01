@@ -3,7 +3,7 @@ import { lines, openNewNote } from './helpers';
 
 test.describe('M2 shortcuts', () => {
   test('formats with the registry shortcuts', async ({ page }) => {
-    const editor = await openNewNote(page);
+    const editor = await openNewNote(page, { showSyntax: true });
 
     await page.keyboard.type('Shopping');
     await page.keyboard.press('ControlOrMeta+Alt+1');

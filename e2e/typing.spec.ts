@@ -3,7 +3,7 @@ import { lines, openNewNote } from './helpers';
 
 test.describe('M2 smart typing', () => {
   test('continues and leaves lists, closes fences and pairs', async ({ page }) => {
-    await openNewNote(page);
+    await openNewNote(page, { showSyntax: true });
 
     // "[] " makes a task; Enter continues it; Enter on the empty item leaves the list.
     await page.keyboard.type('[] milk');
@@ -37,7 +37,7 @@ test.describe('M2 smart typing', () => {
   });
 
   test('wraps a selection and keeps $ for prices', async ({ page }) => {
-    await openNewNote(page);
+    await openNewNote(page, { showSyntax: true });
 
     await page.keyboard.type('It costs $5 today');
     for (let i = 0; i < 5; i++) await page.keyboard.press('Shift+ArrowLeft');

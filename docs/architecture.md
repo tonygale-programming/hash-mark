@@ -42,8 +42,13 @@ docs/editor-ux-spec.md; colors and type are in docs/design-tokens.md.
 
 ## Editor (`src/features/editor/`)
 - CodeMirror 6 with lang-markdown (GFM). `extensions.ts` lists every extension in order.
-- Styling: a decoration plugin over the Lezer tree (`markdownStyles.ts`, classes `cm-md-*`); markers
-  are visible. Live preview will hide markers in the same plugin.
+- Styling: a decoration plugin over the Lezer tree (`markdownStyles.ts`, classes `cm-md-*`).
+- Live preview (`livePreview.ts`): a second plugin that hides markers with `Decoration.replace`.
+  Emphasis, strikethrough and inline code markers hide unless the selection touches that span;
+  a link shows only its text; an ATX heading's "#"s (and a closing " ##") hide unless the selection
+  is on its line. Markers with nothing between them stay visible. It lives in a compartment:
+  `setShowSyntax` swaps it out, and `MarkdownEditor` applies it on each note, since cached editor
+  states keep the setting they were parked with.
 - Editor states are cached per note id for the session (`editorStateCache.ts`), so cursor and undo
   survive note and mode switches. `replaceDocument` makes Sample and Clear one undoable edit, also
   when the editor is not mounted (Read mode). The editor opens with the live text, not the saved text.
@@ -141,5 +146,7 @@ docs/editor-ux-spec.md; colors and type are in docs/design-tokens.md.
 - Unit tests (Vitest, jsdom, fake-indexeddb) sit next to the code. On Node 25+ the test workers run
   with `--no-experimental-webstorage` (`vite.config.ts`): Node's own `localStorage` hides jsdom's. `src/commands/testing.ts` writes
   documents with `‸` for a cursor and `«…»` for a selection.
-- e2e (Playwright, Chromium) in `e2e/`, with shared helpers in `e2e/helpers.ts`.
+- e2e (Playwright, Chromium) in `e2e/`, with shared helpers in `e2e/helpers.ts`. Tests that check the
+  Markdown source open their note with `openNewNote(page, { showSyntax: true })`, since live
+  preview hides markers in the editor's text.
 - Push to `main` runs format check, lint, unit tests, build and e2e, then deploys to GitHub Pages.

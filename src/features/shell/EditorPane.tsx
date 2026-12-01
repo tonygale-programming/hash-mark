@@ -21,6 +21,8 @@ export type EditorPaneProps = {
   /** A task ticked in Read mode or the Split preview (see ReadView). */
   onSetTask: (noteId: string, line: number, done: boolean) => boolean;
   autoFocus: boolean;
+  /** Show syntax (Mod+/): live preview off, every marker visible. */
+  showSyntax: boolean;
   /** Files are being dragged over the window. */
   dragging?: boolean;
 };
@@ -32,6 +34,7 @@ export function EditorPane({
   onChange,
   onSetTask,
   autoFocus,
+  showSyntax,
   dragging = false,
 }: EditorPaneProps) {
   const className = `pane editor-pane${dragging ? ' is-dragging' : ''}`;
@@ -55,6 +58,7 @@ export function EditorPane({
         initialDoc={markdown}
         onChange={onChange}
         autoFocus={autoFocus}
+        showSyntax={showSyntax}
       />
     </Suspense>
   );

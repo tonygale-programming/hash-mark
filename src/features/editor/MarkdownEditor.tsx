@@ -7,6 +7,7 @@ import {
   setActiveEditor,
 } from './editorStateCache';
 import { editorExtensions } from './extensions';
+import { setShowSyntax } from './livePreview';
 import './MarkdownEditor.css';
 
 const extensions = editorExtensions();
@@ -21,9 +22,17 @@ export type MarkdownEditorProps = {
   initialDoc: string;
   onChange: (noteId: string, markdown: string) => void;
   autoFocus?: boolean;
+  /** Show syntax: every Markdown marker visible (live preview hides them away from the cursor). */
+  showSyntax?: boolean;
 };
 
-export function MarkdownEditor({ noteId, initialDoc, onChange, autoFocus }: MarkdownEditorProps) {
+export function MarkdownEditor({
+  noteId,
+  initialDoc,
+  onChange,
+  autoFocus,
+  showSyntax = false,
+}: MarkdownEditorProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const idRef = useRef(noteId);
@@ -71,6 +80,11 @@ export function MarkdownEditor({ noteId, initialDoc, onChange, autoFocus }: Mark
   useEffect(() => {
     if (autoFocus) viewRef.current?.focus();
   }, [noteId, autoFocus]);
+
+  // Each note's cached state keeps the setting it was parked with: apply the current one.
+  useEffect(() => {
+    if (viewRef.current) setShowSyntax(viewRef.current, showSyntax);
+  }, [noteId, showSyntax]);
 
   return <div ref={hostRef} className="editor-host" />;
 }

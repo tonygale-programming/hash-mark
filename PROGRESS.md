@@ -31,9 +31,9 @@ How the shipped code works: docs/architecture.md.
       The opened note is a shared view, not saved until "Save to my notes"; "Close" returns.
 
 ## M4 — Live preview (spec §2), in this order
-- [ ] Inline marks: hide emphasis, code, link and heading markers except on the active line / span
+- [x] Inline marks: hide emphasis, code, link and heading markers except on the active line / span
 - [ ] Block widgets: task checkbox (clickable), divider, image; `[!NOTE]` shown as a callout label
-- [ ] Show syntax toggle (Mod+/) switches marker hiding off
+- [x] Show syntax toggle (Mod+/) switches marker hiding off
 - [ ] Synced scroll in Split (map by source line: `data-line` from the Read pipeline)
 
 ## M5 — Paste (spec §7)
@@ -57,9 +57,10 @@ How the shipped code works: docs/architecture.md.
 - [ ] Accessibility pass, Lighthouse ≥ 95
 
 ## Next up
-M4 — Live preview (spec §2), first item: inline marks. Hide emphasis, code, link and heading markers
-except on the active line / span, in the `markdownStyles.ts` decoration plugin; Show syntax turns
-hiding off.
+M4 — Block widgets (spec §2): a clickable task checkbox in Write mode (reuse `setTaskLine`), a
+divider line for `---`, inline images, and `[!NOTE]` shown as a callout label. Like the inline
+marks, a widget gives way to the Markdown while the cursor is on its line, and Show syntax turns
+them off (`livePreview.ts`).
 
 ## Known limits
 - In the editor `[!NOTE]` still looks like a link (fixed by live preview, M4).

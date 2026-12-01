@@ -3,6 +3,7 @@ import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import type { Extension } from '@codemirror/state';
 import { EditorView, keymap, placeholder, tooltips } from '@codemirror/view';
 import { editorTheme } from './editorTheme';
+import { livePreview } from './livePreview';
 import { markdownStyles } from './markdownStyles';
 import { selectionToolbar } from './selectionToolbarTooltip';
 import { slashMenu } from './slashMenu';
@@ -45,6 +46,8 @@ export function editorExtensions(): Extension[] {
     EditorView.contentAttributes.of({ 'aria-label': 'Note', spellcheck: 'true' }),
     placeholder(EDITOR_PLACEHOLDER),
     markdownStyles,
+    // Hides markers away from the cursor; Show syntax switches it off (setShowSyntax).
+    livePreview,
     editorTheme,
   ];
 }

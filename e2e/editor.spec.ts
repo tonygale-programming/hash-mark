@@ -18,7 +18,8 @@ test.describe('M1 editor', () => {
     await page.keyboard.press('Enter'); // list continues: "- "
     await page.keyboard.type('eggs');
 
-    await expect(editor.locator('.cm-md-h1')).toHaveText('# Shopping list');
+    // Live preview: the "#" is hidden while the cursor is on another line.
+    await expect(editor.locator('.cm-md-h1')).toHaveText('Shopping list');
     await expect(sidebar.locator('.note-list__title').first()).toHaveText('Shopping list');
     await expect(status).toContainText('Saved');
     const statusBar = page.getByRole('contentinfo', { name: 'Document status' });

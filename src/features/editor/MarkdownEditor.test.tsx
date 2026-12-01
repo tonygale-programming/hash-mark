@@ -38,9 +38,9 @@ describe('MarkdownEditor', () => {
     expect(getByRole('textbox', { name: 'Note' })).toHaveTextContent('# Title');
   });
 
-  it('styles Markdown from the syntax tree, keeping markers visible', () => {
+  it('styles Markdown from the syntax tree; Show syntax keeps every marker visible', () => {
     const { container } = render(
-      <MarkdownEditor noteId="a" initialDoc={DOC} onChange={() => {}} />,
+      <MarkdownEditor noteId="a" initialDoc={DOC} onChange={() => {}} showSyntax />,
     );
     const q = (selector: string) => container.querySelector(selector)?.textContent;
     expect(q('.cm-md-h1')).toBe('# Title');
