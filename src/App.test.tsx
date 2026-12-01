@@ -620,7 +620,7 @@ describe('Share link', () => {
   afterEach(() => window.history.replaceState(null, '', '/'));
 
   it('copies a link that carries the note, and says nothing is uploaded', async () => {
-    const writeText = vi.fn(async (_text: string) => {});
+    const writeText = vi.fn<(text: string) => Promise<void>>(async () => {});
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     await renderWithNotes();
     replaceDoc('# Trip\n\n- [ ] Pack');
