@@ -75,6 +75,18 @@ hiding off.
   in spec §12.
 - Dev-only `npm audit` advisory in typescript-eslint's minimatch (moderate); not shipped.
 
+## Open review findings (review of M2 toolbar … M3 share, 2026-12-01)
+Fixed: lint error that blocked the M3 deploy; selection toolbar shown over a note restored without
+focus; double-click on "Save to my notes" saving two copies. Still open:
+- Shared view: Close and Save leave focus on `<body>` (focus the editor / the new note instead).
+- Task boxes that look clickable but do nothing (`- - [ ] x`, `-\n  [ ] x`, a task in a footnote,
+  `- > - [ ] x`): enable a box only when `taskChange` finds its `[ ]`.
+- Split preview: a click before the deferred render lands can tick a line of the older text; ignore
+  clicks while `deferred !== markdown`. `ReadView` `refocusLine` should be cleared on every run.
+- macOS right-click leaves the toolbar's `pointerDown` set until the next click (track button 0 only).
+- `?` does not open Shortcuts while a task checkbox has focus (`isTypingTarget` matches all inputs).
+- Shared notes can load remote images (the sender learns who opened the link and when).
+
 ## Proposed improvements (not scheduled; pick and move into a milestone)
 1. Error boundary around the lazy editor and Read view: after a deploy, an open tab that loads a chunk
    with an old hash shows a blank page. Show "Reload to update" instead. Small.

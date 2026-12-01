@@ -671,6 +671,17 @@ describe('Share link', () => {
     expect(window.location.hash).toBe('');
   });
 
+  it('saves a shared note once, however quickly Save is clicked again', async () => {
+    const user = userEvent.setup();
+    openWithLink('# From a friend');
+    render(<App />);
+    await user.dblClick(await screen.findByRole('button', { name: 'Save to my notes' }));
+    expect(await screen.findByText('Saved to your notes')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText('Shared note')).not.toBeInTheDocument());
+    const saved = (await db.notes.toArray()).filter((n) => n.markdown === '# From a friend');
+    expect(saved).toHaveLength(1);
+  });
+
   it('closes back to your own note and drops the link from the address', async () => {
     openWithLink('# From a friend');
     render(<App />);

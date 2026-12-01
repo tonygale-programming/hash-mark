@@ -72,8 +72,9 @@ const pointerAndFocus = ViewPlugin.define((view) => {
   win.addEventListener('pointercancel', onPointerUp);
   view.dom.addEventListener('focusin', onFocusIn);
   view.dom.addEventListener('focusout', onFocusOut);
-  // A new editor state (another note) starts unfocused; an editor that has focus says so.
-  if (view.hasFocus) setLater({ focused: true });
+  // A new editor state (another note, or a note parked when the mode changed) may carry the flags
+  // it was parked with: take focus and pointer from the page as it is now.
+  queueMicrotask(() => set({ focused: view.hasFocus, pointerDown: false }));
   return {
     destroy() {
       destroyed = true;

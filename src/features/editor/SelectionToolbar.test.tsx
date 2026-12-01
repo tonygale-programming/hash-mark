@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { EditorView } from '@codemirror/view';
 import { forgetEditorState } from './editorStateCache';
@@ -70,6 +70,21 @@ describe('selection toolbar', () => {
       fireEvent.pointerUp(window);
     });
     expect(await screen.findByRole('toolbar', { name: 'Format' })).toBeInTheDocument();
+  });
+
+  it('stays hidden when a note comes back without focus (another mode, another note)', async () => {
+    const view = await editorWith('Say hello now');
+    await select(view, 4, 9);
+    expect(await screen.findByRole('toolbar', { name: 'Format' })).toBeInTheDocument();
+    // Unmounting parks the state, flags and all, as a mode change does; focus is elsewhere after.
+    cleanup();
+    const elsewhere = document.body.appendChild(document.createElement('button'));
+    act(() => elsewhere.focus());
+    await act(async () => {
+      render(<MarkdownEditor noteId="t" initialDoc="" onChange={() => {}} />);
+    });
+    expect(toolbar()).toBeNull();
+    elsewhere.remove();
   });
 
   it('toggles formats and shows which are on', async () => {

@@ -81,6 +81,8 @@ export function AppShell() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   /** After a delete, move focus to a note (or search) once the deleted note has left the list. */
   const afterDelete = useRef<{ deletedId: string; focusId: string | undefined } | null>(null);
+  /** "Save to my notes" is storing the shared note. */
+  const savingShared = useRef(false);
 
   const shownMode = effectiveMode(mode, narrow);
   // A missing or stale selection falls back to the most recently edited note.
@@ -214,12 +216,18 @@ export function AppShell() {
 
   /** "Save to my notes" on a shared note: it becomes a note of yours, shown in Read mode. */
   async function saveShared() {
-    if (shared === null) return;
-    await saver.flush();
-    const created = await createNote(db, shared);
-    setMode('read');
-    showNote(created.id);
-    showToast('Saved to your notes');
+    // The shared view stays open until the note is stored: a second click meanwhile is ignored.
+    if (shared === null || savingShared.current) return;
+    savingShared.current = true;
+    try {
+      await saver.flush();
+      const created = await createNote(db, shared);
+      setMode('read');
+      showNote(created.id);
+      showToast('Saved to your notes');
+    } finally {
+      savingShared.current = false;
+    }
   }
 
   /** Ticks a task in a shared note (in memory; kept if the note is saved). */
