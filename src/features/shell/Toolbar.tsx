@@ -15,8 +15,8 @@ export type ToolbarProps = {
   drawerButtonRef: Ref<HTMLButtonElement>;
   /** Runs an app command by id (New note, Open file, Sample, Clear). */
   onCommand: (id: string) => void;
-  /** Clear and Share link are off when the note is empty (as in Curly Brace). */
-  canClear: boolean;
+  /** The note has text: Clear and Share link are off for an empty note (as in Curly Brace). */
+  hasText: boolean;
   /**
    * A shared note is open (read only): the controls for your own note (mode, Show syntax, Share
    * link, Clear) are hidden until it is saved or closed.
@@ -34,7 +34,7 @@ export function Toolbar({
   onOpenDrawer,
   drawerButtonRef,
   onCommand,
-  canClear,
+  hasText,
   sharedView = false,
 }: ToolbarProps) {
   return (
@@ -70,8 +70,8 @@ export function Toolbar({
       </div>
       {!sharedView && (
         <div className="toolbar__group">
-          <CommandButton command="app.shareLink" onCommand={onCommand} disabled={!canClear} />
-          <CommandButton command="app.clear" onCommand={onCommand} disabled={!canClear} />
+          <CommandButton command="app.shareLink" onCommand={onCommand} disabled={!hasText} />
+          <CommandButton command="app.clear" onCommand={onCommand} disabled={!hasText} />
         </div>
       )}
     </div>

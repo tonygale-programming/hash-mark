@@ -8,7 +8,7 @@ import {
   forgetEditorState,
   replaceDocument,
 } from '../editor/editorStateCache';
-import { applyChange, isNoOp, taskChange } from '../read/taskLines';
+import { applyChange, setTaskLine } from '../read/taskLines';
 import { appCommand } from '../../commands/appCommands';
 import type { AppCommandContext } from '../../commands/types';
 import { effectiveMode, nextMode, type Mode } from '../editor/mode';
@@ -208,11 +208,9 @@ export function AppShell() {
   /** Ticks a task from Read mode or the Split preview, as one undoable edit, and saves it. */
   function setTask(id: string, line: number, done: boolean): boolean {
     if (id !== note?.id) return false;
-    const change = taskChange(markdown, line, done);
-    if (!change) return false;
-    if (isNoOp(markdown, change)) return true;
-    if (!changeDocument(id, change)) handleChange(id, applyChange(markdown, change));
-    return true;
+    return setTaskLine(markdown, line, done, (change) => {
+      if (!changeDocument(id, change)) handleChange(id, applyChange(markdown, change));
+    });
   }
 
   /**
@@ -267,10 +265,7 @@ export function AppShell() {
   /** Ticks a task in a shared note (in memory; kept if the note is saved). */
   function setSharedTask(line: number, done: boolean): boolean {
     if (shared === null) return false;
-    const change = taskChange(shared, line, done);
-    if (!change) return false;
-    if (!isNoOp(shared, change)) setShared(applyChange(shared, change));
-    return true;
+    return setTaskLine(shared, line, done, (change) => setShared(applyChange(shared, change)));
   }
 
   /**
@@ -354,7 +349,7 @@ export function AppShell() {
         onOpenDrawer={drawer.show}
         drawerButtonRef={drawer.buttonRef}
         onCommand={runCommand}
-        canClear={note !== undefined && markdown.trim() !== ''}
+        hasText={note !== undefined && markdown.trim() !== ''}
         sharedView={viewingShared}
       />
       <input

@@ -82,8 +82,8 @@ Close / Save in the shared view; task boxes that looked clickable but could not 
 clicks on a Split preview that is behind the text; a stale checkbox refocus; the toolbar stuck
 hidden after a right-click or Ctrl-click; "?" ignored on a focused checkbox; the toolbar as six Tab
 stops (now one); shared notes loading remote images (now behind "Show images").
-Not done (small cleanups): merge `setTask` and `setSharedTask` in `AppShell`; rename the toolbar's
-`canClear` prop (it also gates Share link).
+The two follow-up cleanups are done too (`setTaskLine` shared by both task handlers; the toolbar's
+`hasText`).
 
 ## Proposed improvements (not scheduled; pick and move into a milestone)
 1. Error boundary around the lazy editor and Read view: after a deploy, an open tab that loads a chunk

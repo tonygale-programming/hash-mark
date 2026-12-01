@@ -24,6 +24,22 @@ export function taskChange(markdown: string, line: number, done: boolean): TextC
   return { from, to: from + 1, insert: done ? 'x' : ' ' };
 }
 
+/**
+ * Sets the task on `line` in `text` and hands the change to `apply` (skipped when the task is
+ * already in that state). False when that line is not a task, so the clicked box springs back.
+ */
+export function setTaskLine(
+  text: string,
+  line: number,
+  done: boolean,
+  apply: (change: TextChange) => void,
+): boolean {
+  const change = taskChange(text, line, done);
+  if (!change) return false;
+  if (!isNoOp(text, change)) apply(change);
+  return true;
+}
+
 export function applyChange(text: string, change: TextChange): string {
   return text.slice(0, change.from) + change.insert + text.slice(change.to);
 }
